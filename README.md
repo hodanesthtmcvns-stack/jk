@@ -19,6 +19,7 @@ This repository hosts a suite of portable, offline-ready HTML applications desig
 | **MPM0-III Calculator** | Predicted hospital mortality (adult patients) at ICU admission using the validated Mortality Probability Model (MPM₀-III) | [Launch App](https://hodanesthtmcvns-stack.github.io/jk/MPM0-III-Calculator.html) |
 | **PIM3 Calculator** | Predicted hospital mortality at ICU admission using the validated Pediatric Index of Mortality 3 (PIM3) model | [Launch App](https://hodanesthtmcvns-stack.github.io/jk/PIM3-Calculator.html) |
 | **ABG Interpreter** | Comprehensive acid-base analysis from ABG report | [Launch App](https://hodanesthtmcvns-stack.github.io/jk/ABG-Interpreter-v3.0.html) |
+| **Fluid Responsiveness** | Will a fluid bolus help the patient? | [Launch App](https://hodanesthtmcvns-stack.github.io/jk/frmh-cdss.html) |
 | **Shock** | Learning and decision-support application for the recognition, classification, and mechanistic understanding of shock states | [Launch App](https://hodanesthtmcvns-stack.github.io/jk/Shock-v1.0.html) |
 | **RS-POCUS** | Learning and decision-support application for point of care ultrasound in shock | [Launch App](https://hodanesthtmcvns-stack.github.io/jk/RS-POCUS-v1.0.html) |
 | **SPA (Septic Shock Perfusion Assessment)** | Clinical Decision Support | [Launch App](https://hodanesthtmcvns-stack.github.io/jk/SPA-v2.1.html) |
