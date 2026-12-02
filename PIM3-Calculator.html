@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<!--
+  PIM3 (Paediatric Index of Mortality 3) Calculator - single-file, offline.
+  Prof. Jyotirmay Kirtania, Copyright 2026 License GPL 3.0
+  Department of Anaesthesiology, Critical Care & Pain, MPMMCC & HBCH,
+  Tata Memorial Centre, Varanasi, India.
+
+  This program is free software: you can redistribute it and/or modify it under
+  the terms of the GNU General Public License version 3 (or later) as published
+  by the Free Software Foundation. It is distributed WITHOUT ANY WARRANTY.
+
+  Sources:
+    - ANZPICR PIM2 & PIM3 Information Booklet, Version Jan2019 (p.11 formula and
+      worked example; pp.9-10 diagnosis codes; pp.2-8 coding rules and Q&A).
+    - PIM3 Calculator spreadsheet (coefficients by Lahn Straney; full precision).
+    - Straney L, et al. Paediatric Index of Mortality 3: an updated model for
+      predicting mortality in pediatric intensive care. Pediatr Crit Care Med
+      2013;14(7):673-81.
+
+  Design:
+    - window.PIM3 holds the ONLY copy of the maths (compute). The UI calls it.
+    - Internal units: SBP mmHg, BE mmol/L, FiO2 fraction, PaO2 mmHg.
+      Unit conversion happens exactly once, at parse time.
+    - Missing data: SBP -> 120; BE -> term 0 (venous BE is not used);
+      FiO2 or PaO2 missing -> 100*FiO2/PaO2 = 0.23.
+    - Diagnoses: only the highest ticked tier contributes (VHR > HR > LR).
+-->
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIM3 Calculator - Paediatric Index of Mortality 3</title>
+<style>
+  :root {
+    --bg:#ffffff; --bg-2:#f5f5f3; --bg-3:#edecea;
+    --text-1:#1a1a18; --text-2:#4a4a46; --text-3:#6f6f68;
+    --border-1:rgba(0,0,0,0.09); --border-2:rgba(0,0,0,0.17);
+    --accent:#185fa5; --accent-bg:#e6f1fb; --accent-text:#0c447c;
+    --ok-bg:#eaf3de; --ok-fg:#3b6d11; --warn-bg:#faeeda; --warn-fg:#854f0b;
+    --err-bg:#fcebeb; --err-fg:#a32d2d; --info-bg:#e6f1fb; --info-fg:#0c447c;
+    --mono:'Courier New', Courier, monospace;
+    --radius-sm:5px; --radius-md:8px; --radius-lg:12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#1c1c1a; --bg-2:#252523; --bg-3:#2e2e2b;
+      --text-1:#f0ede8; --text-2:#aeaba6; --text-3:#8d8a84;
+      --border-1:rgba(255,255,255,0.07); --border-2:rgba(255,255,255,0.14);
+      --accent:#85b7eb; --accent-bg:#0c2a45; --accent-text:#b5d4f4;
+      --ok-bg:#173404; --ok-fg:#97c459; --warn-bg:#412402; --warn-fg:#ef9f27;
+      --err-bg:#501313; --err-fg:#f09595; --info-bg:#0c2a45; --info-fg:#b5d4f4;
+    }
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background:var(--bg); color:var(--text-1); line-height:1.5; min-height:100vh; }
+  .page { max-width:800px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+  .hdr { border-bottom:0.5px solid var(--border-1); padding-bottom:1.1rem; margin-bottom:1.6rem; }
+  .hdr h1 { font-size:1.15rem; font-weight:600; }
+  .hdr p { font-size:0.8rem; color:var(--text-3); margin-top:3px; }
+  .sec { margin-bottom:1.4rem; }
+  .sec-ttl { font-size:0.68rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--text-3); margin-bottom:0.45rem; }
+  .grid { display:grid; gap:3px; }
+  .row { display:flex; align-items:flex-start; gap:9px; padding:8px 11px; border-radius:var(--radius-md);
+    cursor:pointer; border:0.5px solid transparent; }
+  .row:hover { background:var(--bg-2); border-color:var(--border-1); }
+  .row input[type=checkbox], .row input[type=radio] { width:15px; height:15px; flex-shrink:0; margin-top:2px;
+    accent-color:var(--accent); cursor:pointer; }
+  .vname { font-size:0.865rem; line-height:1.4; flex:1; }
+  .vname small { display:block; font-size:0.74rem; color:var(--text-2); margin-top:2px; line-height:1.5; }
+  .coef { font-size:0.73rem; font-family:var(--mono); color:var(--text-3); flex-shrink:0; padding-top:2px;
+    min-width:90px; text-align:right; }
+  .tag { font-size:0.64rem; padding:1px 5px; border-radius:3px; margin-left:4px; font-weight:500;
+    background:var(--accent-bg); color:var(--accent-text); }
+  .input-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; }
+  .field { background:var(--bg-2); border:0.5px solid var(--border-1); border-radius:var(--radius-md); padding:9px 13px; }
+  .field label.fl { display:block; font-size:0.83rem; margin-bottom:6px; }
+  .field small { display:block; font-size:0.72rem; color:var(--text-3); margin-top:4px; line-height:1.45; }
+  .in-row { display:flex; gap:6px; }
+  input.n, select.sel { font-size:0.9rem; padding:6px 7px; border:0.5px solid var(--border-2);
+    border-radius:var(--radius-sm); background:var(--bg); color:var(--text-1); outline:none; }
+  input.n { flex:1; min-width:0; text-align:center; font-weight:600; }
+  select.sel { flex:0 0 auto; }
+  input.n:focus, select.sel:focus { border-color:var(--accent); }
+  input.n.bad { border-color:var(--err-fg); background:var(--err-bg); }
+  .note { font-size:0.76rem; color:var(--text-2); margin-top:8px; }
+  .panel { background:var(--bg-2); border:0.5px solid var(--border-1); border-radius:var(--radius-md); padding:10px 13px;
+    font-size:0.8rem; }
+  .coefsel label { margin-right:14px; font-size:0.83rem; cursor:pointer; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1rem; }
+  button { font-size:0.8rem; padding:6px 12px; border-radius:var(--radius-sm); border:0.5px solid var(--border-2);
+    background:var(--bg); color:var(--text-1); cursor:pointer; }
+  button:hover { background:var(--bg-2); }
+  button:disabled { opacity:0.45; cursor:not-allowed; }
+  .card { border:0.5px solid var(--border-2); border-radius:var(--radius-lg); background:var(--bg); overflow:hidden;
+    margin-bottom:1.6rem; }
+  .card-top { padding:1.2rem 1.4rem 0.9rem; border-bottom:0.5px solid var(--border-1); }
+  .card-hint { font-size:0.7rem; color:var(--text-3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px; }
+  .prob { font-size:2.6rem; font-weight:600; line-height:1; }
+  .meta { font-size:0.84rem; color:var(--text-2); margin-top:7px; }
+  .meta code, .mono { font-family:var(--mono); }
+  .msgs { padding:0.6rem 1.4rem 0; font-size:0.8rem; line-height:1.55; }
+  .msgs:empty { display:none; }
+  .msgs div { padding:6px 10px; border-radius:var(--radius-sm); margin-bottom:6px; }
+  .m-err { background:var(--err-bg); color:var(--err-fg); }
+  .m-warn { background:var(--warn-bg); color:var(--warn-fg); }
+  .m-info { background:var(--info-bg); color:var(--info-fg); }
+  .block { border-top:0.5px solid var(--border-1); padding:0.75rem 1.4rem; font-size:0.8rem; }
+  .block h3 { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-3); margin-bottom:4px; }
+  .block table { border-collapse:collapse; width:100%; font-family:var(--mono); font-size:0.78rem; }
+  .block td { padding:2px 6px 2px 0; vertical-align:top; }
+  .block td.num { text-align:right; white-space:nowrap; }
+  .block ul { list-style:none; }
+  .block li { padding:1px 0; }
+  .ex { font-size:0.8rem; padding:0.6rem 1.4rem; border-top:0.5px solid var(--border-1); }
+  .ex:empty { display:none; }
+  .pass { color:var(--ok-fg); font-weight:600; }
+  .fail { color:var(--err-fg); font-weight:600; }
+  .dxgrp { margin-bottom:0.6rem; }
+  .dxgrp h4 { font-size:0.78rem; font-weight:600; margin:4px 0 2px 11px; }
+  .tierstate { font-size:0.8rem; padding:6px 11px; color:var(--text-2); }
+  .advisory { background:var(--warn-bg); color:var(--warn-fg); padding:0.85rem 1.1rem; font-size:0.78rem;
+    line-height:1.65; border-radius:var(--radius-md); margin-bottom:1.2rem; }
+  .cit { border-top:0.5px solid var(--border-1); padding-top:1.2rem; font-size:0.775rem; line-height:1.75; color:var(--text-2); }
+  .cit strong { color:var(--text-1); }
+  .lic { font-size:0.75rem; color:var(--text-2); margin-top:7px; padding-top:7px; border-top:0.5px solid var(--border-1); }
+  [hidden] { display:none !important; }
+  @media (max-width:640px) { .input-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <h1>PIM3 &mdash; Paediatric Index of Mortality 3</h1>
+    <p>Admission mortality risk model for paediatric intensive care &middot; first value from first face-to-face contact by an ICU/retrieval doctor up to 1 hour after ICU arrival (not the worst value)</p>
+  </div>
+
+  <div class="advisory">
+    <strong>Audit use only.</strong> PIM3 should only be applied to groups of patients (audit, benchmarking, standardised mortality ratios). It should not be used to make decisions about the management of individual patients (ANZPICR booklet, p.5). PIM3 has no risk bands or categories.
+  </div>
+
+  <div class="sec">
+    <p class="sec-ttl">Coefficient set</p>
+    <div class="panel coefsel">
+      <label><input type="radio" name="coefSet" value="published" checked> Published (booklet p.11, 4 decimal places)</label>
+      <label><input type="radio" name="coefSet" value="full"> Full precision (Straney spreadsheet)</label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <p class="sec-ttl">Physiology (first value, first contact to 1 h after ICU arrival)</p>
+    <div class="input-grid">
+      <div class="field">
+        <label class="fl" for="sbp">Systolic blood pressure</label>
+        <div class="in-row">
+          <input class="n" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="sbp" placeholder="blank = 120">
+          <span class="sel" style="border:none;padding:6px 2px;font-size:0.85rem">mmHg</span>
+        </div>
+        <small>Range 0&ndash;300 mmHg. Blank (not measured in first hour) &rarr; 120 mmHg. Record 0 if in cardiac arrest; record 30 if shocked and too low to measure. Prefer arterial line if a good waveform is present.</small>
+      </div>
+      <div class="field">
+        <label class="fl" for="be">Base excess</label>
+        <div class="in-row">
+          <input class="n" type="text" inputmode="text" autocomplete="off" spellcheck="false" id="be" placeholder="e.g. -12">
+          <span class="sel" style="border:none;padding:6px 2px;font-size:0.85rem">mmol/L</span>
+          <select class="sel" id="beSource" aria-label="Base excess sample type">
+            <option value="arterial" selected>arterial</option>
+            <option value="capillary">capillary</option>
+            <option value="venous">venous</option>
+          </select>
+        </div>
+        <small>Range &minus;50 to +50 mmol/L (= mEq/L), with its sign. Arterial or capillary only; a venous value is not used (term = 0). Blank &rarr; term 0.</small>
+      </div>
+      <div class="field">
+        <label class="fl" for="fio2">FiO<sub>2</sub></label>
+        <div class="in-row">
+          <input class="n" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="fio2" placeholder="0.21-1.00">
+          <select class="sel" id="fio2Unit" aria-label="FiO2 unit">
+            <option value="fraction" selected>fraction</option>
+            <option value="percent">percent (%)</option>
+          </select>
+        </div>
+        <small id="fio2Hint">Fraction 0.21&ndash;1.00. Room air = 0.21. Must relate to the same time as the PaO<sub>2</sub>.</small>
+      </div>
+      <div class="field">
+        <label class="fl" for="pao2">PaO<sub>2</sub> (arterial only)</label>
+        <div class="in-row">
+          <input class="n" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="pao2" placeholder="10-800">
+          <select class="sel" id="pao2Unit" aria-label="PaO2 unit">
+            <option value="mmHg" selected>mmHg</option>
+            <option value="kPa">kPa</option>
+          </select>
+        </div>
+        <small id="pao2Hint">10&ndash;800 mmHg. 1 kPa = 7.50062 mmHg.</small>
+      </div>
+    </div>
+    <p class="note">If FiO<sub>2</sub> or PaO<sub>2</sub> is missing, 100&times;FiO<sub>2</sub>/PaO<sub>2</sub> defaults to 0.23. Changing a unit selector does not convert the typed number; it is re-checked in the newly selected unit.</p>
+  </div>
+
+  <div class="sec">
+    <p class="sec-ttl">Admission factors</p>
+    <div class="grid">
+      <label class="row"><input type="checkbox" id="pupils">
+        <span class="vname">Pupils fixed to bright light
+          <small>Yes only if both pupils &gt;3 mm AND both fixed, and not due to drugs, toxins or local eye injury. Unknown &rarr; No. If reactive before atropine, do not code fixed.</small></span></label>
+      <label class="row"><input type="checkbox" id="elective">
+        <span class="vname">Elective admission
+          <small>After an elective procedure (ICU admission planned or foreseeable), for an elective procedure in ICU, elective monitoring, or review of home ventilation. Elective = could be postponed &gt;6 hours without adverse effect. Unexpected admission after elective surgery = No.</small></span></label>
+      <label class="row"><input type="checkbox" id="mv">
+        <span class="vname">Mechanical ventilation in the first hour
+          <small>Invasive (ETT or tracheostomy), mask/nasal CPAP, BiPAP, or negative-pressure ventilation. NOT high-flow nasal cannula; NOT a T-piece without ventilator/CPAP; NOT tracheostomy breathing spontaneously.</small></span></label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <p class="sec-ttl">Recovery from surgery or procedure (choose one)</p>
+    <div class="grid">
+      <label class="row"><input type="radio" name="recovery" value="none" checked>
+        <span class="vname">None <small>Recovery is not the main reason for ICU admission.</small></span></label>
+      <label class="row"><input type="radio" name="recovery" value="bypass">
+        <span class="vname">Recovery from a bypass cardiac procedure</span></label>
+      <label class="row"><input type="radio" name="recovery" value="nonbypass">
+        <span class="vname">Recovery from a non-bypass cardiac procedure</span></label>
+      <label class="row"><input type="radio" name="recovery" value="noncard">
+        <span class="vname">Recovery from a non-cardiac procedure
+          <small>Includes a radiology procedure or cardiac catheter. Includes obstructive sleep apnoea after adeno&shy;tonsillectomy (also tick OSA below).</small></span></label>
+    </div>
+    <p class="note">Helper: would the patient have come to ICU anyway if they had not been to theatre/procedure? If NO &rarr; recovery = Yes. Do not code recovery when it is not the main reason for admission (e.g. head injury admitted from theatre after ICP monitor insertion).</p>
+  </div>
+
+  <div class="sec">
+    <p class="sec-ttl">Diagnoses (tick all that apply; only the highest tier is used)</p>
+    <p class="note" style="margin:0 0 6px 0"><strong>If in doubt, do not code a specified condition.</strong></p>
+    <div class="dxgrp">
+      <h4>Very high-risk diagnosis (VHR)</h4>
+      <label class="row"><input type="checkbox" class="dx" data-tier="vhr" id="dx_arrest">
+        <span class="vname">Cardiac arrest preceding ICU admission <small>In- or out-of-hospital; documented absent pulse or external cardiac compression. Not a past history of arrest.</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="vhr" id="dx_scid">
+        <span class="vname">Severe combined immune deficiency (SCID) <small>Documented diagnosis.</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="vhr" id="dx_leuk">
+        <span class="vname">Leukaemia or lymphoma after 1st induction <small>Admission related to the leukaemia/lymphoma or its therapy. Leukaemia or lymphoma only, not other malignancy.</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="vhr" id="dx_bmt">
+        <span class="vname">Bone marrow transplant recipient <small>Includes stem cell and cord blood transplant; BMT during the current hospital admission.</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="vhr" id="dx_liver">
+        <span class="vname">Liver failure, acute or chronic, as main reason for ICU admission <small>NOT recovery after liver transplantation.</small></span></label>
+    </div>
+    <div class="dxgrp">
+      <h4>High-risk diagnosis (HR)</h4>
+      <label class="row"><input type="checkbox" class="dx" data-tier="hr" id="dx_cereb">
+        <span class="vname">Spontaneous cerebral haemorrhage <small>E.g. aneurysm or AVM. Not traumatic; not extracerebral (e.g. subdural).</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="hr" id="dx_cmo">
+        <span class="vname">Cardiomyopathy or myocarditis <small>Documented diagnosis. Not impaired function due to sepsis or surgery.</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="hr" id="dx_hlhs">
+        <span class="vname">Hypoplastic left heart syndrome <small>Any age; only if Norwood or equivalent was needed in the neonatal period. Not after heart transplant.</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="hr" id="dx_neuro">
+        <span class="vname">Neurodegenerative disorder <small>Progressive loss of milestones (or a diagnosis where this will inevitably occur). Not a static disability.</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="hr" id="dx_nec">
+        <span class="vname">Necrotising enterocolitis as main reason for ICU admission <small>Acute episode; not sequelae (strictures, stoma revision).</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="info" id="dx_septic">
+        <span class="vname">Septic shock &mdash; information only, NOT used in PIM3 (contributes nothing) <small>Collected by the ANZPIC Registry but not part of the published PIM3 calculation (booklet pp.8&ndash;10). If another high-risk condition is present, tick that instead.</small></span></label>
+    </div>
+    <div class="dxgrp">
+      <h4>Low-risk diagnosis (LR) &mdash; must be the main reason for ICU admission</h4>
+      <label class="row"><input type="checkbox" class="dx" data-tier="lr" id="dx_asthma"><span class="vname">Asthma</span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="lr" id="dx_bronch"><span class="vname">Bronchiolitis <small>Respiratory distress or central apnoea with a clinical diagnosis of bronchiolitis.</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="lr" id="dx_croup"><span class="vname">Croup</span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="lr" id="dx_osa"><span class="vname">Obstructive sleep apnoea <small>Includes after adenoidectomy and/or tonsillectomy where OSA is the main reason (also code recovery, non-cardiac).</small></span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="lr" id="dx_dka"><span class="vname">Diabetic ketoacidosis</span></label>
+      <label class="row"><input type="checkbox" class="dx" data-tier="lr" id="dx_seiz"><span class="vname">Seizures <small>Status epilepticus, epilepsy, febrile convulsion or other epileptic syndrome needing admission to control seizures or recover from them or their treatment.</small></span></label>
+    </div>
+    <div class="tierstate" id="tierState">Tier used: none ticked.</div>
+  </div>
+
+  <div class="btns">
+    <button type="button" id="exampleBtn">Load booklet example</button>
+    <button type="button" id="resetBtn">Reset</button>
+    <button type="button" id="copyBtn" disabled>Copy summary</button>
+    <span id="copyStatus" style="font-size:0.75rem;color:var(--text-3);align-self:center"></span>
+  </div>
+
+  <div class="card" aria-live="polite">
+    <div class="card-top">
+      <div class="card-hint">PIM3 predicted risk of death</div>
+      <div class="prob"><span id="riskOut">&mdash;</span><span id="riskPct" hidden>%</span></div>
+      <div class="meta">PIM3val (logit): <code id="logitOut">&mdash;</code> &middot; Coefficient set: <span id="setOut">&mdash;</span></div>
+      <div class="meta" id="stateOut">Enter or change any value to calculate.</div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="ex" id="exampleStatus"></div>
+    <div class="block" id="usedBlock" hidden>
+      <h3>Values used in calculation (internal units)</h3>
+      <ul>
+        <li id="usedSbp"></li>
+        <li id="usedBe"></li>
+        <li id="usedFio2"></li>
+        <li id="usedPao2"></li>
+        <li id="usedRatio"></li>
+        <li id="usedTier"></li>
+      </ul>
+    </div>
+    <div class="block" id="termsBlock" hidden>
+      <h3>Term-by-term breakdown (non-zero terms and constant)</h3>
+      <table><tbody id="termsBody"></tbody></table>
+    </div>
+  </div>
+  <pre id="copyText" hidden></pre>
+
+  <div class="cit">
+    <strong>References.</strong> ANZPICR (Australian and New Zealand Paediatric Intensive Care Registry). PIM2 &amp; PIM3 Information Booklet, Version Jan2019 (formula and worked example p.11; diagnosis codes pp.9&ndash;10; coding rules and Q&amp;A pp.2&ndash;8).
+    Straney L, Clements A, Parslow RC, Pearson G, Shann F, Alexander J, Slater A; ANZICS Paediatric Study Group and the Paediatric Intensive Care Audit Network. Paediatric Index of Mortality 3: an updated model for predicting mortality in pediatric intensive care. Pediatr Crit Care Med 2013;14(7):673&ndash;81.
+    Full-precision coefficients from the PIM3 calculator spreadsheet (coefficients by L. Straney).
+    <div class="lic">Prof. Jyotirmay Kirtania, Copyright 2026 License GPL 3.0 &middot; Department of Anaesthesiology, Critical Care &amp; Pain, MPMMCC &amp; HBCH, Tata Memorial Centre, Varanasi. Works offline; no data leave this page.</div>
+  </div>
+</div>
+
+<script>
+/* ===================== PIM3 model: the only copy of the maths ===================== */
+(function () {
+  'use strict';
+  var KPA_TO_MMHG = 7.50062;
+  var KEYS = ['pupils', 'elective', 'mv', 'be', 'sbp', 'sbp2', 'ratio',
+              'recBypass', 'recNonBypass', 'recNonCard', 'vhr', 'hr', 'lr', 'cons'];
+  var COEFS = {
+    published: { pupils: 3.8233, elective: -0.5378, mv: 0.9763, be: 0.0671, sbp: -0.0431, sbp2: 0.1716,
+      ratio: 0.4214, recBypass: -1.2246, recNonBypass: -0.8762, recNonCard: -1.5164,
+      vhr: 1.6225, hr: 1.0725, lr: -2.1766, cons: -1.7928 },
+    full: { pupils: 3.823309, elective: -0.5378016, mv: 0.9763453, be: 0.0671255, sbp: -0.0430768,
+      sbp2: 0.1715711, ratio: 0.4213994, recBypass: -1.224559, recNonBypass: -0.8761848,
+      recNonCard: -1.516403, vhr: 1.622484, hr: 1.072542, lr: -2.176649, cons: -1.792793 }
+  };
+  Object.freeze(COEFS.published); Object.freeze(COEFS.full); Object.freeze(COEFS);
+
+  var NUM_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+  function parseNumber(str) {
+    if (str === null || str === undefined) return { state: 'blank', value: null };
+    var s = String(str).replace(/[−–—]/g, '-').trim();
+    if (s === '') return { state: 'blank', value: null };
+    if (!NUM_RE.test(s)) return { state: 'bad', value: null };
+    var v = Number(s);
+    if (!isFinite(v)) return { state: 'bad', value: null };
+    return { state: 'ok', value: v, negative: s.charAt(0) === '-', text: s };
+  }
+
+  function bin(v, name) {
+    if (v === 1 || v === true) return 1;
+    if (v === 0 || v === false || v === null || v === undefined) return 0;
+    throw new TypeError('PIM3.compute: ' + name + ' must be 0 or 1');
+  }
+  function optNum(v, name) {
+    if (v === null || v === undefined) return null;
+    if (typeof v !== 'number' || !isFinite(v)) throw new TypeError('PIM3.compute: ' + name + ' must be a finite number or null');
+    return v;
+  }
+  function logistic(x) {
+    if (x >= 0) { var e = Math.exp(-x); return 1 / (1 + e); }
+    var f = Math.exp(x); return f / (1 + f);
+  }
+
+  function compute(input, setName) {
+    input = input || {};
+    var name = (setName === undefined || setName === null) ? 'published' : setName;
+    if (!Object.prototype.hasOwnProperty.call(COEFS, name)) throw new Error('PIM3.compute: unknown coefficient set "' + name + '"');
+    var c = COEFS[name];
+    var pupils = bin(input.pupils, 'pupils'), elective = bin(input.elective, 'elective'), mv = bin(input.mv, 'mv');
+    var vhrIn = bin(input.vhr, 'vhr'), hrIn = bin(input.hr, 'hr'), lrIn = bin(input.lr, 'lr');
+    var sbpIn = optNum(input.sbp, 'sbp'), beIn = optNum(input.be, 'be');
+    var fio2 = optNum(input.fio2, 'fio2'), pao2 = optNum(input.pao2, 'pao2');
+    var rec = (input.recovery === undefined || input.recovery === null) ? 'none' : input.recovery;
+    if (['none', 'bypass', 'nonbypass', 'noncard'].indexOf(rec) < 0) throw new Error('PIM3.compute: unknown recovery "' + rec + '"');
+
+    var sbpDefaulted = sbpIn === null, sbp = sbpDefaulted ? 120 : sbpIn;
+    var beDefaulted = beIn === null, absBE = beDefaulted ? 0 : Math.abs(beIn);
+    var ratioDefaulted = (fio2 === null || pao2 === null), ratio;
+    if (ratioDefaulted) ratio = 0.23;
+    else {
+      if (pao2 <= 0) throw new RangeError('PIM3.compute: pao2 must be > 0');
+      ratio = 100 * fio2 / pao2;
+    }
+    var tier = vhrIn ? 'vhr' : (hrIn ? 'hr' : (lrIn ? 'lr' : 'none'));
+    var overridden = [];
+    if (tier === 'vhr') { if (hrIn) overridden.push('hr'); if (lrIn) overridden.push('lr'); }
+    else if (tier === 'hr') { if (lrIn) overridden.push('lr'); }
+
+    var terms = {
+      pupils: c.pupils * pupils,
+      elective: c.elective * elective,
+      mv: c.mv * mv,
+      be: c.be * absBE,
+      sbp: c.sbp * sbp,
+      sbp2: c.sbp2 * (sbp * sbp / 1000),
+      ratio: c.ratio * ratio,
+      recBypass: rec === 'bypass' ? c.recBypass : 0,
+      recNonBypass: rec === 'nonbypass' ? c.recNonBypass : 0,
+      recNonCard: rec === 'noncard' ? c.recNonCard : 0,
+      vhr: tier === 'vhr' ? c.vhr : 0,
+      hr: tier === 'hr' ? c.hr : 0,
+      lr: tier === 'lr' ? c.lr : 0,
+      cons: c.cons
+    };
+    var logit = 0;
+    for (var i = 0; i < KEYS.length; i++) logit += terms[KEYS[i]];
+    var risk = logistic(logit);
+    return {
+      logit: logit, risk: risk, riskPercent: risk * 100, setName: name, terms: terms,
+      used: { sbp: sbp, absBE: absBE, ratio: ratio, fio2: fio2, pao2: pao2, recovery: rec,
+              sbpDefaulted: sbpDefaulted, beDefaulted: beDefaulted, ratioDefaulted: ratioDefaulted,
+              tier: tier, overridden: overridden }
+    };
+  }
+
+  window.PIM3 = {
+    COEFS: COEFS, KEYS: KEYS, KPA_TO_MMHG: KPA_TO_MMHG,
+    parseNumber: parseNumber, compute: compute, logistic: logistic,
+    EXAMPLE: {
+      input: { pupils: 0, elective: 0, mv: 1, sbp: 70, be: -12, fio2: 0.7, pao2: 65, recovery: 'none', vhr: 1, hr: 0, lr: 0 },
+      expected: { published: { logit: -0.111145, riskPercent: 47.22 }, full: { logit: -0.109321, riskPercent: 47.27 } },
+      tolerance: { logit: 0.0001, riskPercent: 0.01 }
+    }
+  };
+})();
+
+/* ===================== User interface (calls window.PIM3.compute) ===================== */
+(function () {
+  'use strict';
+  var d = document;
+  function $(id) { return d.getElementById(id); }
+  var interacted = false, exampleLoaded = false, lastSummary = '';
+  var TIER_NAME = { vhr: 'Very high risk (VHR)', hr: 'High risk (HR)', lr: 'Low risk (LR)', none: 'none' };
+  var SET_NAME = { published: 'published (booklet p.11)', full: 'full precision (Straney spreadsheet)' };
+  var TERM_LABEL = {
+    pupils: 'Pupils fixed', elective: 'Elective admission', mv: 'Mechanical ventilation',
+    be: '|Base excess|', sbp: 'SBP', sbp2: 'SBP²/1000', ratio: '100×FiO2/PaO2',
+    recBypass: 'Recovery, bypass cardiac', recNonBypass: 'Recovery, non-bypass cardiac',
+    recNonCard: 'Recovery, non-cardiac', vhr: 'Very high-risk diagnosis', hr: 'High-risk diagnosis',
+    lr: 'Low-risk diagnosis', cons: 'Constant'
+  };
+
+  function trimNum(v, maxDp) { return String(Number(v.toFixed(maxDp))); }
+  function radioVal(name) { var r = d.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; }
+  function badNumberMsg(label, raw) {
+    return label + ': "' + raw + '" is not a valid number. Use digits with at most one decimal point (no commas, letters or spaces).';
+  }
+
+  /* Each reader returns { state:'blank'|'ok'|'error', value (internal units), msg, entered } */
+  function readSbp() {
+    var raw = $('sbp').value, p = PIM3.parseNumber(raw);
+    if (p.state === 'blank') return { state: 'blank', value: null };
+    if (p.state === 'bad') return { state: 'error', msg: badNumberMsg('SBP', raw) };
+    if (p.negative) return { state: 'error', msg: 'SBP cannot be negative (record 0 for cardiac arrest).' };
+    if (p.value > 300) return { state: 'error', msg: 'SBP ' + p.text + ' mmHg is out of range (0–300 mmHg).' };
+    return { state: 'ok', value: p.value, entered: p.text + ' mmHg' };
+  }
+  function readBe() {
+    var raw = $('be').value, p = PIM3.parseNumber(raw);
+    if (p.state === 'blank') return { state: 'blank', value: null };
+    if (p.state === 'bad') return { state: 'error', msg: badNumberMsg('Base excess', raw) };
+    if (p.value < -50 || p.value > 50) return { state: 'error', msg: 'Base excess ' + p.text + ' mmol/L is out of range (−50 to +50 mmol/L).' };
+    return { state: 'ok', value: p.value, entered: p.text + ' mmol/L' };
+  }
+  function readFio2() {
+    var raw = $('fio2').value, unit = $('fio2Unit').value, p = PIM3.parseNumber(raw);
+    if (p.state === 'blank') return { state: 'blank', value: null };
+    if (p.state === 'bad') return { state: 'error', msg: badNumberMsg('FiO2', raw) };
+    if (p.negative) return { state: 'error', msg: 'FiO2 cannot be negative.' };
+    var v = p.value;
+    if (unit === 'percent') {
+      if (v < 21 || v > 100) {
+        if (v <= 1) return { state: 'error', msg: 'FiO2 ' + p.text + ' % is out of range (21–100 %): it looks like a fraction — select "fraction" or enter it as a percentage.' };
+        return { state: 'error', msg: 'FiO2 ' + p.text + ' % is out of range (21–100 %).' };
+      }
+      return { state: 'ok', value: v / 100, entered: p.text + ' %' };
+    }
+    if (v < 0.21 || v > 1) {
+      if (v >= 21 && v <= 100) return { state: 'error', msg: 'FiO2 ' + p.text + ' is out of range for a fraction (0.21–1.00): it looks like a percentage — select "percent" or enter it as a fraction.' };
+      return { state: 'error', msg: 'FiO2 ' + p.text + ' is out of range for a fraction (0.21–1.00).' };
+    }
+    return { state: 'ok', value: v, entered: p.text };
+  }
+  function readPao2() {
+    var raw = $('pao2').value, unit = $('pao2Unit').value, p = PIM3.parseNumber(raw);
+    if (p.state === 'blank') return { state: 'blank', value: null };
+    if (p.state === 'bad') return { state: 'error', msg: badNumberMsg('PaO2', raw) };
+    if (p.negative) return { state: 'error', msg: 'PaO2 cannot be negative.' };
+    var v = p.value;
+    if (unit === 'kPa') {
+      var mm = v * PIM3.KPA_TO_MMHG;            /* the single unit conversion */
+      if (mm < 10) return { state: 'error', msg: 'PaO2 ' + p.text + ' kPa (' + (Math.floor(mm * 100) / 100).toFixed(2) + ' mmHg) is below the valid range (10–800 mmHg ≈ 1.34–106.65 kPa).' };
+      if (mm > 800) return { state: 'error', msg: 'PaO2 ' + p.text + ' kPa (' + (Math.ceil(mm * 100) / 100).toFixed(2) + ' mmHg) is above the valid range (10–800 mmHg ≈ 1.34–106.65 kPa): it looks like mmHg — select mmHg.' };
+      return { state: 'ok', value: mm, entered: p.text + ' kPa' };
+    }
+    if (v < 10) return { state: 'error', msg: 'PaO2 ' + p.text + ' mmHg is below the valid range (10–800 mmHg): if kPa, select kPa.' };
+    if (v > 800) return { state: 'error', msg: 'PaO2 ' + p.text + ' mmHg is above the valid range (10–800 mmHg).' };
+    return { state: 'ok', value: v, entered: p.text + ' mmHg' };
+  }
+
+  function diagState() {
+    var t = { vhr: 0, hr: 0, lr: 0, info: 0 };
+    var boxes = d.querySelectorAll('input.dx');
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) t[boxes[i].getAttribute('data-tier')] = 1;
+    return t;
+  }
+
+  function addMsg(cls, text) {
+    var div = d.createElement('div'); div.className = cls; div.textContent = text; $('msgs').appendChild(div);
+  }
+  function clearChildren(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  function updateHints() {
+    $('fio2Hint').textContent = $('fio2Unit').value === 'percent'
+      ? 'Percent 21–100 %. Room air = 21 %. Must relate to the same time as the PaO2.'
+      : 'Fraction 0.21–1.00. Room air = 0.21. Must relate to the same time as the PaO2.';
+    $('fio2').placeholder = $('fio2Unit').value === 'percent' ? '21-100' : '0.21-1.00';
+    $('pao2Hint').textContent = $('pao2Unit').value === 'kPa'
+      ? '≈1.34–106.65 kPa (10–800 mmHg). Converted once: 1 kPa = 7.50062 mmHg.'
+      : '10–800 mmHg. 1 kPa = 7.50062 mmHg.';
+    $('pao2').placeholder = $('pao2Unit').value === 'kPa' ? '1.34-106.65' : '10-800';
+  }
+
+  function updateTierState(t) {
+    var used = t.vhr ? 'vhr' : (t.hr ? 'hr' : (t.lr ? 'lr' : 'none'));
+    var over = [];
+    if (used === 'vhr') { if (t.hr) over.push('HR'); if (t.lr) over.push('LR'); }
+    if (used === 'hr' && t.lr) over.push('LR');
+    var s = used === 'none' ? 'Tier used: none (no scoring diagnosis ticked).' : 'Tier used: ' + TIER_NAME[used] + '.';
+    if (over.length) s += ' ' + over.join(' and ') + ' ticked but overridden — only the highest tier counts.';
+    if (t.info) s += ' Septic shock ticked: information only, contributes nothing.';
+    $('tierState').textContent = s;
+  }
+
+  /* Risk display: 2 dp, but never show a rounded 100.00 or 0.00 */
+  function fmtRisk(pct) {
+    var s = pct.toFixed(2);
+    if (pct > 99.995 || s === '100.00') return '>99.99';
+    if (pct < 0.005 || s === '0.00') return '<0.01';
+    return s;
+  }
+  function fmtTerm(x) { return (x >= 0 ? '+' : '') + x.toFixed(5); }
+
+  function render() {
+    updateHints();
+    var t = diagState();
+    updateTierState(t);
+    var fields = { sbp: readSbp(), be: readBe(), fio2: readFio2(), pao2: readPao2() };
+    var beSource = $('beSource').value, setName = radioVal('coefSet') || 'published';
+    ['sbp', 'be', 'fio2', 'pao2'].forEach(function (k) {
+      var bad = fields[k].state === 'error';
+      $(k).classList.toggle('bad', bad);
+      $(k).setAttribute('aria-invalid', bad ? 'true' : 'false');
+    });
+    clearChildren($('msgs')); clearChildren($('termsBody'));
+    $('exampleStatus').textContent = '';
+
+    if (!interacted) {
+      $('riskOut').textContent = '—'; $('riskPct').hidden = true;
+      $('logitOut').textContent = '—'; $('setOut').textContent = '—';
+      $('stateOut').textContent = 'Enter or change any value to calculate.';
+      $('usedBlock').hidden = true; $('termsBlock').hidden = true;
+      $('copyBtn').disabled = true; lastSummary = ''; $('copyText').textContent = '';
+      return null;
+    }
+
+    var errors = [];
+    ['sbp', 'be', 'fio2', 'pao2'].forEach(function (k) { if (fields[k].state === 'error') errors.push(fields[k].msg); });
+    errors.forEach(function (m) { addMsg('m-err', m); });
+
+    var beExcluded = beSource === 'venous' && fields.be.state === 'ok';
+    var oneOnly = (fields.fio2.state === 'ok') !== (fields.pao2.state === 'ok') &&
+                  fields.fio2.state !== 'error' && fields.pao2.state !== 'error';
+    if (beExcluded) addMsg('m-warn', 'Venous base excess is not used in PIM3 (validated on arterial/capillary samples only; booklet Q&A 5). The base excess term is set to 0.');
+    if (fields.pao2.state === 'ok' && fields.pao2.value < 30) addMsg('m-warn', 'PaO2 is below 30 mmHg (' + fields.pao2.value.toFixed(1) + ' mmHg used). Check the value and its unit.');
+    if (oneOnly) addMsg('m-warn', 'Only one of FiO2 / PaO2 entered: 100×FiO2/PaO2 defaults to 0.23. Both must relate to the same time point.');
+    if (t.info) addMsg('m-info', 'Septic shock is information only and contributes nothing to PIM3.');
+
+    if (errors.length) {
+      $('riskOut').textContent = '—'; $('riskPct').hidden = true;
+      $('logitOut').textContent = '—'; $('setOut').textContent = SET_NAME[setName];
+      $('stateOut').textContent = 'Result withheld: correct the highlighted input(s).';
+      $('usedBlock').hidden = true; $('termsBlock').hidden = true;
+      $('copyBtn').disabled = true; lastSummary = ''; $('copyText').textContent = '';
+      if (exampleLoaded) $('exampleStatus').textContent = 'Booklet example: inputs show errors.';
+      return null;
+    }
+
+    var input = {
+      pupils: $('pupils').checked ? 1 : 0, elective: $('elective').checked ? 1 : 0, mv: $('mv').checked ? 1 : 0,
+      sbp: fields.sbp.value, be: beExcluded ? null : fields.be.value,
+      fio2: fields.fio2.value, pao2: fields.pao2.value,
+      recovery: radioVal('recovery') || 'none', vhr: t.vhr, hr: t.hr, lr: t.lr
+    };
+    var r = window.PIM3.compute(input, setName);
+    var riskTxt = fmtRisk(r.riskPercent), logitTxt = r.logit.toFixed(5);
+    $('riskOut').textContent = riskTxt; $('riskPct').hidden = false;
+    $('logitOut').textContent = logitTxt; $('setOut').textContent = SET_NAME[setName];
+    $('stateOut').textContent = 'Group-level audit estimate; not for individual management decisions.';
+
+    var u = r.used, lines = {};
+    lines.usedSbp = 'SBP used: ' + trimNum(u.sbp, 4) + ' mmHg' + (u.sbpDefaulted ? ' (defaulted — not entered)' : ' (entered ' + fields.sbp.entered + ')');
+    if (beExcluded) lines.usedBe = '|BE| used: 0 mmol/L (venous sample excluded; entered ' + fields.be.entered + ' venous) — term 0';
+    else if (u.beDefaulted) lines.usedBe = '|BE| used: 0 mmol/L (defaulted — not entered) — term 0';
+    else lines.usedBe = '|BE| used: ' + trimNum(u.absBE, 4) + ' mmol/L (entered ' + fields.be.entered + ', ' + beSource + ')';
+    lines.usedFio2 = 'FiO2 used: ' + (u.fio2 === null ? 'not entered' : trimNum(u.fio2, 4) + ' (fraction; entered ' + fields.fio2.entered + ')');
+    lines.usedPao2 = 'PaO2 used: ' + (u.pao2 === null ? 'not entered' : u.pao2.toFixed(1) + ' mmHg (entered ' + fields.pao2.entered + ')');
+    lines.usedRatio = '100×FiO2/PaO2 used: ' + (u.ratioDefaulted ? '0.23 (defaulted — FiO2 and/or PaO2 missing)' : u.ratio.toFixed(4));
+    var tierLine = 'Diagnosis tier used: ' + TIER_NAME[u.tier];
+    if (u.overridden.length) tierLine += ' (' + u.overridden.map(function (x) { return x.toUpperCase(); }).join(', ') + ' overridden)';
+    if (t.info) tierLine += '; septic shock ticked (information only, not used)';
+    lines.usedTier = tierLine;
+    Object.keys(lines).forEach(function (id) { $(id).textContent = lines[id]; });
+    $('usedBlock').hidden = false;
+
+    var termLines = [];
+    PIM3.KEYS.forEach(function (k) {
+      var v = r.terms[k];
+      if (v === 0 && k !== 'cons') return;
+      var tr = d.createElement('tr');
+      var a = d.createElement('td'); a.textContent = TERM_LABEL[k];
+      var b = d.createElement('td'); b.className = 'num'; b.textContent = fmtTerm(v);
+      tr.appendChild(a); tr.appendChild(b); $('termsBody').appendChild(tr);
+      termLines.push('  ' + TERM_LABEL[k] + ': ' + fmtTerm(v));
+    });
+    $('termsBlock').hidden = false;
+
+    if (exampleLoaded) {
+      var ex = PIM3.EXAMPLE, e = ex.expected[setName];
+      var ok = Math.abs(r.logit - e.logit) <= ex.tolerance.logit && Math.abs(r.riskPercent - e.riskPercent) <= ex.tolerance.riskPercent;
+      var es = $('exampleStatus');
+      var sp = d.createElement('span'); sp.className = ok ? 'pass' : 'fail'; sp.textContent = ok ? 'PASS' : 'FAIL';
+      es.appendChild(d.createTextNode('Booklet example, ' + setName + ' set: '));
+      es.appendChild(sp);
+      es.appendChild(d.createTextNode(' — logit ' + logitTxt + ' (expected ' + e.logit + ' ± ' + ex.tolerance.logit +
+        '), risk ' + riskTxt + ' % (expected ' + e.riskPercent.toFixed(2) + ' % ± ' + ex.tolerance.riskPercent + ').'));
+      es.setAttribute('data-result', ok ? 'pass' : 'fail');
+    }
+
+    var warnTexts = []; var ws = $('msgs').querySelectorAll('.m-warn, .m-info');
+    for (var i = 0; i < ws.length; i++) warnTexts.push('  ' + ws[i].textContent);
+    lastSummary = [
+      'PIM3 (Paediatric Index of Mortality 3)',
+      'Risk of death: ' + riskTxt + ' %',
+      'PIM3val (logit): ' + logitTxt,
+      'Coefficient set: ' + SET_NAME[setName],
+      'Values used (internal units):',
+      '  ' + lines.usedSbp, '  ' + lines.usedBe, '  ' + lines.usedFio2, '  ' + lines.usedPao2, '  ' + lines.usedRatio,
+      '  Pupils fixed: ' + (input.pupils ? 'yes' : 'no') + '; Elective: ' + (input.elective ? 'yes' : 'no') +
+        '; Mechanical ventilation: ' + (input.mv ? 'yes' : 'no') + '; Recovery: ' + input.recovery,
+      '  ' + lines.usedTier,
+      'Terms:'
+    ].concat(termLines).concat(warnTexts.length ? ['Notices:'].concat(warnTexts) : []).concat([
+      'For group-level audit/benchmarking only; not for individual patient management (ANZPICR booklet Jan2019; Straney et al. PCCM 2013).',
+      'Prof. Jyotirmay Kirtania, Copyright 2026 License GPL 3.0'
+    ]).join('\n');
+    $('copyText').textContent = lastSummary;
+    $('copyBtn').disabled = false;
+    return r;
+  }
+
+  function onUserEvent(ev) {
+    var tg = ev.target;
+    if (!tg || !tg.matches || !tg.matches('input, select')) return;
+    if (tg.id === 'copyText') return;
+    interacted = true;
+    if (tg.name !== 'coefSet') exampleLoaded = false;
+    $('copyStatus').textContent = '';
+    render();
+  }
+  d.addEventListener('input', onUserEvent);
+  d.addEventListener('change', onUserEvent);
+
+  function resetForm(keepSet) {
+    ['sbp', 'be', 'fio2', 'pao2'].forEach(function (k) { $(k).value = ''; });
+    $('beSource').value = 'arterial'; $('fio2Unit').value = 'fraction'; $('pao2Unit').value = 'mmHg';
+    ['pupils', 'elective', 'mv'].forEach(function (k) { $(k).checked = false; });
+    var boxes = d.querySelectorAll('input.dx'); for (var i = 0; i < boxes.length; i++) boxes[i].checked = false;
+    d.querySelector('input[name="recovery"][value="none"]').checked = true;
+    if (!keepSet) d.querySelector('input[name="coefSet"][value="published"]').checked = true;
+  }
+
+  $('exampleBtn').addEventListener('click', function () {
+    resetForm(true);
+    $('sbp').value = '70'; $('be').value = '-12'; $('fio2').value = '0.7'; $('pao2').value = '65';
+    $('mv').checked = true; $('dx_leuk').checked = true;
+    interacted = true; exampleLoaded = true; $('copyStatus').textContent = '';
+    render();
+  });
+  $('resetBtn').addEventListener('click', function () {
+    resetForm(false); interacted = false; exampleLoaded = false; $('copyStatus').textContent = '';
+    render();
+  });
+  $('copyBtn').addEventListener('click', function () {
+    if ($('copyBtn').disabled || !lastSummary) return;
+    var text = lastSummary;
+    function fallback() {
+      try {
+        var ta = d.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px'; d.body.appendChild(ta); ta.select();
+        var ok = d.execCommand && d.execCommand('copy'); d.body.removeChild(ta);
+        $('copyStatus').textContent = ok ? 'Copied.' : 'Copy not available: select the text manually.';
+      } catch (e) { $('copyStatus').textContent = 'Copy not available: select the text manually.'; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { $('copyStatus').textContent = 'Copied.'; }, fallback);
+    } else fallback();
+  });
+
+  window.PIM3UI = { render: render, getSummary: function () { return lastSummary; }, isInteracted: function () { return interacted; } };
+  render();
+})();
+</script>
+</body>
+</html>
