@@ -1,8 +1,8 @@
 # PRANA — Platform for Resuscitation & Acute-care Networked Applications
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19631780.svg)](https://doi.org/10.5281/zenodo.19631780) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/hodanesthtmcvns-stack/jk/blob/main/LICENSE) ![Tools](https://img.shields.io/badge/tools-41-brightgreen) ![Offline](https://img.shields.io/badge/works-offline-success) ![Cost](https://img.shields.io/badge/cost-free-success)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19631780.svg)](https://doi.org/10.5281/zenodo.19631780) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/hodanesthtmcvns-stack/jk/blob/main/LICENSE) ![Tools](https://img.shields.io/badge/tools-42-brightgreen) ![Offline](https://img.shields.io/badge/works-offline-success) ![Cost](https://img.shields.io/badge/cost-free-success)
 
-**41 free, offline, browser-based tools for anaesthesia and critical care** — bedside decision support, documentation and resident training. Open a link and start: nothing to install, no account, no patient data leaves your device.
+**42 free, offline, browser-based tools for anaesthesia and critical care** — bedside decision support, documentation and resident training. Open a link and start: nothing to install, no account, no patient data leaves your device.
 
 ### 👉 [**Open the Quick Launch Guide**](QUICK-GUIDE.md) — one page, every tool, bookmark it on your phone.
 
