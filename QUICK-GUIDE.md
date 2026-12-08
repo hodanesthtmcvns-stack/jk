@@ -1,6 +1,6 @@
 # 🚀 PRANA Quick Launch
 
-**Tap a tool to open it.** 41 free tools for anaesthesia & critical care — offline, private, no sign-up.  
+**Tap a tool to open it.** 42 free tools for anaesthesia & critical care — offline, private, no sign-up.  
 📌 *Bookmark this page or add it to your phone's home screen.*
 
 **Jump to:** [🏥 ICU records & clinical workflow](#-icu-records--clinical-workflow) · [🚨 Triage, acute care & ICU assessment](#-triage-acute-care--icu-assessment) · [🫁 Ventilation & respiratory mechanics](#-ventilation--respiratory-mechanics) · [💉 Perioperative assessment, anaesthesia records & airway](#-perioperative-assessment-anaesthesia-records--airway) · [💊 Medicines, pharmacology & safety](#-medicines-pharmacology--safety) · [🎓 Simulation training & formative assessment](#-simulation-training--formative-assessment) · [📚 Learning & accessibility](#-learning--accessibility)
