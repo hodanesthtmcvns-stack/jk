@@ -113,7 +113,7 @@ Grouped as in the [Zenodo archive](https://doi.org/10.5281/zenodo.19631780). *In
 
 ## Cite PRANA
 
-Archived on Zenodo with a permanent DOI. **Always-latest version:** [doi.org/10.5281/zenodo.19631780](https://doi.org/10.5281/zenodo.19631780) · current release (v10, 4 Dec 2026): [doi.org/10.5281/zenodo.24812182](https://doi.org/10.5281/zenodo.24812182) · also on OSF: [doi.org/10.17605/OSF.IO/MKATC](https://doi.org/10.17605/OSF.IO/MKATC).
+Archived on Zenodo with a permanent DOI. **Always-latest version:** [doi.org/10.5281/zenodo.19631780](https://doi.org/10.5281/zenodo.19631780); also on OSF: [doi.org/10.17605/OSF.IO/MKATC](https://doi.org/10.17605/OSF.IO/MKATC).
 
 ```text
 Kirtania J. PRANA – Platform for Resuscitation & Acute-care Networked Applications [Software]. Zenodo; 2026. doi:10.5281/zenodo.19631780
