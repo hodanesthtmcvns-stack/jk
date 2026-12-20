@@ -17,6 +17,7 @@
 | **CCRA Lean** — Fast, streamlined version of the Critical Care Record Assistant | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/CCRA-Lean-v1.5.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/About-Help-CCRA-Lean-v1.5.md) |
 | **Lab Trends & Alerts** — Serial lab trend analysis with deterioration alerts | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ICU-lab-trends-alerts-v2.0.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/Lab-Trends-Help.md) |
 | **Label Generator** — Batch-print patient labels on an ordinary laser printer | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/Patient-label-generator-v1.5.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/Patient-Label-Help.md) |
+| **Service Delivery Register** — Electronic register of clinical services in Anesthesia, Critical Care and Pain | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/SDR-AIM.html) | [📖 In the app |
 
 ## 🚨 Triage, acute care & ICU assessment
 
