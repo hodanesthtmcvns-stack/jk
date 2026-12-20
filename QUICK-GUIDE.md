@@ -57,6 +57,9 @@
 | **TRACHY Score** — Tracheostomy vs intubation after head & neck flap surgery | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/TRACHY-score-v1.0.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/TRACHY-score-v1.0-Help.md) |
 | **CAO-CDSS** — Decision support for central airway obstruction | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/CAO-CDSS-2026.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/About-Help-CAO-CDSS2026.md) |
 | **Practical Thoracic Anesthesia** — Bedside companion to thoracic anaesthesia for residents | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/Practical-Thoracic-Anesthesia-v1.1.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/About-Help-Practical-Thoracic-Anesthesia-v1.1.md) |
+| **OT Event Timer** — OT event timer to record patient-in, anesthesia start, surgery start, incision, closure, surgery end, anesthesia end, patient-out time on real clock time for each patient at each OT | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/OT-Event-Timer-v2.0.html) | 📖 In the app |
+
+OT-Event-Timer-v2.0.html
 
 ## 💊 Medicines, pharmacology & safety
 
