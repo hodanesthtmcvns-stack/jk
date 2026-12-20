@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7">
+<title>OT Event Timer 2.0</title>
+<meta name="author" content="Prof. J Kirtania">
+<meta name="copyright" content="Copyright 2026 Prof. J Kirtania">
+<meta name="license" content="GPL-3.0-only">
+<!--
+OT Event Timer
+Copyright (C) 2026 Prof. J Kirtania
+SPDX-License-Identifier: GPL-3.0-only
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, version 3 of the License.
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details. The complete license
+text is included in the User manual / About dialog.
+-->
+<style id="theme">
+:root{color-scheme:light;--bg:#f2f2f7;--panel:#fff;--text:#1c1c1e;--muted:#63666e;--line:#e2e2e8;--blue:#007aff;--green:#258553;--red:#ca382a;--radius:21px;--shadow:0 6px 24px #141a2b0c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg);font-size:15px;min-height:100dvh}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;font-weight:650;color:var(--text);background:#e9e9ef;touch-action:manipulation}button:hover{filter:brightness(.96)}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #69b2ff;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed;transform:none}button.primary{background:var(--blue);color:#fff}button.danger{color:#b52222;background:#ffebeb}button.soft{background:#e9f3ff;color:#005ab7}button.plain{background:transparent;color:var(--blue)}button.icon{padding:10px;min-width:40px}h1,h2,h3,p{margin:0}h1{font-size:clamp(20px,3vw,26px);font-weight:750;letter-spacing:-.5px}h2{font-size:19px;letter-spacing:-.3px}h3{font-size:15px}small,.small{font-size:12px;color:var(--muted)}.mono{font-variant-numeric:tabular-nums;letter-spacing:-.015em}.muted{color:var(--muted)}.label{font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.045em;color:var(--muted)}.badge{font-size:12px;font-weight:700;color:#246043;background:#e6f5e9;border-radius:99px;padding:5px 10px;white-space:nowrap}.badge.warn{background:#fff0d9;color:#815409}.badge.neutral{background:#e6e7ec;color:#50525b}
+.shell{max-width:1150px;margin:auto;padding:20px 24px 14px;display:flex;flex-direction:column;gap:12px;min-height:100dvh}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.identity{display:flex;align-items:center;gap:12px;min-width:0}.mark{width:48px;height:48px;flex:none;border-radius:15px;display:grid;place-items:center;background:#fff;box-shadow:var(--shadow);font-size:25px;overflow:hidden;color:var(--blue)}.mark img{width:100%;height:100%;object-fit:contain}.titlewrap{min-width:0}.subtitle{font-size:12px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}.top-actions{display:flex;gap:6px;align-items:center}.card{background:var(--panel);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border:1px solid #ffffff8c}.fields{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:12px;font-weight:650;color:var(--muted)}input,textarea,select{width:100%;min-width:0;background:#f6f6fa;border:1px solid #e3e3ea;border-radius:11px;padding:10px 12px;min-height:42px;color:var(--text)}input[type=date],input[type=datetime-local]{min-width:0}input.invalid{border-color:#c56a30;background:#fff7ed}textarea{resize:vertical}
+.dashboard{display:grid;grid-template-columns:1.38fr 1fr 1fr 1fr;gap:9px}.metric{display:flex;flex-direction:column;gap:5px;justify-content:center;border-radius:17px;background:#f5f5fa;padding:12px 14px;min-width:0}.metric.main{background:#e9f3ff;color:#005cb5}.metric .value{font-weight:750;font-size:clamp(19px,3vw,29px);line-height:1.15;white-space:nowrap;letter-spacing:-1px}.metric .label{font-size:11px;white-space:normal}.metric .desc{font-size:11px;color:var(--muted);white-space:normal}.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.headrow>div:first-child{min-width:0}.progress{height:6px;border-radius:5px;background:#e8e8ee;overflow:hidden;margin-top:10px}.progress>div{height:100%;background:var(--blue);transition:width .2s}.eventgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.event{min-height:88px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:12px 13px;border:2px solid transparent;position:relative;color:var(--event);background:var(--pale)}.event.next{color:white;background:var(--event);box-shadow:0 4px 13px color-mix(in srgb,var(--event),transparent 75%)}.event.later{background:#f7f7fa;color:#63646e;border-color:var(--pale)}.event.done{background:var(--pale);color:var(--event)}.event .name{font-size:14px;line-height:1.15;font-weight:750}.event .stamp{font-size:20px;line-height:1;white-space:nowrap}.event .hint{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;opacity:.8}.event .line{display:flex;align-items:center;justify-content:space-between;gap:3px}.event .line .hint{text-align:right}.event.next .stamp{font-size:14px}.phase-note{font-size:12px;color:var(--muted);margin-top:9px;display:flex;justify-content:space-between;gap:10px}.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.action-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.status{font-size:12px;color:var(--muted);min-height:16px}.status.error{color:var(--red);font-weight:700}.bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:11px;color:var(--muted)}.bottom button{padding:7px 10px;font-size:12px}.mini{position:fixed;z-index:20;right:14px;bottom:14px;max-width:calc(100vw - 28px);display:none;background:#ffffffed;border:1px solid #d9d9df;border-radius:18px;box-shadow:0 10px 38px #20243225;padding:12px;width:325px;backdrop-filter:blur(14px);color:var(--text)}.mini.show{display:block}.mini.dock{width:250px;padding:0}.dockbutton{width:100%;background:transparent;display:flex;align-items:center;gap:11px;text-align:left;padding:12px}.dot{width:10px;height:10px;border-radius:50%;background:#9699a4;flex:none}.dot.running{background:#2ba56b;box-shadow:0 0 0 4px #2ba56b20}.mini-time{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}.mini-label{font-size:11px;color:var(--muted);font-weight:650}.mini-head{display:flex;justify-content:space-between;align-items:center;gap:5px}.mini-head strong{font-size:14px}.mini-head button{font-size:12px;padding:7px}.mini-clock{display:flex;align-items:center;gap:9px;margin:10px 0}.mini-ctx{font-size:11px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}.mini-next{width:100%;min-height:40px;background:var(--blue);color:white;margin-top:7px}.mini-foot{display:flex;align-items:center;gap:6px;margin-top:7px}.mini-foot button{font-size:12px;padding:8px;flex:1}.mini.overlay{background:rgb(255 255 255 / var(--opacity,.86))}.mode-small .shell{display:none}.mode-small{background:#f5f5f7}.mode-overlay{background:transparent}.mini .subtext{font-size:11px;color:var(--muted);margin-top:5px}
+dialog{border:0;border-radius:21px;max-width:min(660px,calc(100vw - 24px));width:100%;padding:0;box-shadow:0 20px 90px #0003;background:#fff;color:var(--text);max-height:90dvh}dialog::backdrop{background:#12152463;backdrop-filter:blur(3px)}.dialog-head,.dialog-foot{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;background:white;z-index:2}.dialog-head{top:0;border-bottom:1px solid var(--line)}.dialog-foot{bottom:0;border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}.dialog-body{padding:16px 20px;display:flex;flex-direction:column;gap:15px}.dialog-body p,.dialog-body li{line-height:1.5}.dialog-body ol,.dialog-body ul{padding-left:18px;margin:0}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.helptext{color:var(--muted);font-size:12px;line-height:1.5}.list{display:flex;flex-direction:column;gap:7px}.listitem{border:1px solid var(--line);padding:11px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}.listitem>div{min-width:0;overflow-wrap:anywhere}.listitem button{padding:8px;font-size:12px}.listitem .action-group{flex:none}.record-summary{display:grid;grid-template-columns:1fr 1fr;gap:6px}.record-summary>div{padding:10px;background:#f5f5f8;border-radius:10px}.notes{white-space:pre-wrap;overflow-wrap:anywhere}.note{padding:10px;background:#f5f5fa;border-radius:10px}.note strong{display:block;font-size:12px}.note p{white-space:pre-wrap;overflow-wrap:anywhere}.notice{padding:10px 12px;border-radius:10px;background:#fff3de;font-size:12px;color:#754b09;line-height:1.4}.hide{display:none!important}
+@media(min-width:880px) and (min-height:760px){.shell{justify-content:center;min-height:100dvh}.bottom{margin-top:6px}.card{padding:19px}.event{min-height:114px}.dashboard .metric{padding:16px}.shell{gap:15px}}
+@media(max-width:740px){.shell{padding:12px;gap:9px}.card{padding:12px;border-radius:17px}.mark{width:39px;height:39px;border-radius:12px}.top-actions button{padding:8px;font-size:12px}.fields{grid-template-columns:1.2fr 1fr;gap:8px}.fields .field:first-child{grid-column:1/-1}.field{gap:3px}input,select{min-height:38px;padding:8px}.dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.metric{padding:9px 10px;gap:3px}.metric .value{font-size:22px}.eventgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.event{min-height:70px;padding:8px 10px;border-radius:12px}.event .stamp{font-size:18px}.event .name{font-size:13px}.headrow{margin-bottom:8px}.actions{gap:6px}.action-group{gap:5px}.actions button{padding:9px;font-size:12px}.bottom{font-size:10px}.phase-note{font-size:11px}.mini{right:9px;bottom:9px}.settings-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.subtitle{font-size:10px}.top-actions{gap:3px}.top-actions .longlabel{display:none}.titlewrap h1{font-size:20px}.identity{gap:7px}.mark{width:34px;height:34px}.top-actions button{min-width:33px;padding:7px}.event .hint{font-size:9px}.metric .desc{font-size:10px}.phase-note{flex-wrap:wrap}.bottom{align-items:flex-start}.bottom .credit{max-width:215px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.mini-warning{font-size:11px;font-weight:700;color:#9d260f;background:#fff1e8;padding:5px 7px;border-radius:7px;margin-top:5px;overflow-wrap:anywhere;line-height:1.25}
+</style>
+</head>
+<body>
+<main id="shell" class="shell">
+<header class="top">
+<div class="identity"><div class="mark" id="icon" aria-hidden="true">◷</div><div class="titlewrap"><h1>OT Event Timer</h1><div class="subtitle" id="institute">Operation Theatre · Event documentation</div></div></div>
+<div class="top-actions"><button class="soft" id="floatBtn" title="Compact floating window">▣ <span class="longlabel">Float</span></button><button class="soft" id="overlayBtn" title="Translucent in-page overlay">◫ <span class="longlabel">Overlay</span></button><button class="icon" id="settingsBtn" aria-label="Settings" title="Settings">⚙</button><button class="icon" id="minBtn" aria-label="Minimize to bottom right" title="Minimize to bottom right">−</button></div>
+</header>
+<section class="card" aria-label="Case details"><div class="fields">
+<div class="field"><label for="caseNo">Case number</label><input id="caseNo" autocomplete="off" placeholder="Enter case number" maxlength="80"></div>
+<div class="field"><label for="caseDate">Case date</label><input id="caseDate" type="date" max="9999-12-31"></div>
+<div class="field"><label for="ot">OT / room</label><input id="ot" list="rooms" autocomplete="off" placeholder="Select or type OT" maxlength="80"><datalist id="rooms"></datalist></div>
+</div></section>
+<section class="card" aria-label="Timer overview">
+<div class="headrow"><div><div class="label">Live timer</div><h2 id="activePhase">Ready to log</h2></div><div style="text-align:right"><div id="clock" class="mono" style="font-size:20px;font-weight:750">00:00:00</div><small id="clockDate"></small></div></div>
+<div class="dashboard">
+<div class="metric main"><div class="label">Current phase</div><div class="value mono" id="phaseTime">—</div><div class="desc" id="phaseDesc">Not started</div></div>
+<div class="metric"><div class="label">OT occupancy</div><div class="value mono" id="otTime">—</div><div class="desc">Patient in → out</div></div>
+<div class="metric"><div class="label">Anesthesia</div><div class="value mono" id="anesTime">—</div><div class="desc">Start → end</div></div>
+<div class="metric"><div class="label">Surgery</div><div class="value mono" id="surgTime">—</div><div class="desc">Start → end</div></div>
+</div></section>
+<section class="card" aria-label="Event recording">
+<div class="headrow"><div><h2>Record events</h2><div class="small" id="eventHint">Select Start logging to begin.</div></div><span id="progressBadge" class="badge neutral">0 / 8</span></div>
+<div id="events" class="eventgrid"></div>
+<div class="progress" aria-hidden="true"><div id="progressBar" style="width:0"></div></div>
+<div class="phase-note"><span id="incisionDuration">Incision → closure: —</span><span>Recorded times: tap to correct</span></div>
+</section>
+<section class="card actions" aria-label="Case actions">
+<div class="action-group"><button id="startBtn" class="primary">Start logging</button><button id="markerBtn">+ Event note</button><button id="undoBtn" disabled>Undo</button></div>
+<div class="action-group"><button id="reviewBtn" class="soft">Review / export</button><button id="historyBtn">Saved cases</button><button id="newBtn" class="danger">New / reset</button></div>
+</section>
+<div id="status" class="status" role="status" aria-live="polite">Opening local register…</div>
+<div id="recoveryActions" class="action-group hide" aria-label="Data recovery"><button id="recoverJSON" class="danger">Download recovery JSON</button><button id="forkRecovery" class="soft hide">Save separate recovery copy</button><button id="rawRecovery" class="soft hide">Download preserved raw data</button></div>
+<footer class="bottom"><div class="credit">OT Event Timer v2.0 · Prof. J Kirtania (Copyright 2026)<br><span>License: GPL 3.0</span></div><div class="action-group"><button class="plain" id="manualBtn">User manual / About</button></div></footer>
+</main>
+<div id="mini" class="mini"></div>
+
+<dialog id="settingsDialog"><div class="dialog-head"><h2>Settings</h2><button data-close="settingsDialog" class="icon" aria-label="Close">✕</button></div><div class="dialog-body">
+<div class="field"><label for="instName">Institute name (optional)</label><input id="instName" maxlength="140" placeholder="Your institute name"></div>
+<div class="field"><label for="logoInput">Institute logo (optional)</label><input id="logoInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="helptext" id="logoState">No logo selected</div><button id="removeLogo" class="soft" style="align-self:flex-start">Remove logo</button></div>
+<div class="field"><label for="roomList">OT / room list (one room per line)</label><textarea id="roomList" rows="4" placeholder="OT 1&#10;OT 2"></textarea><div class="helptext">The room field also accepts any custom name. Customize this list for your institute.</div></div>
+<div class="field"><label for="opacity">In-page overlay opacity <output id="opacityVal">86%</output></label><input type="range" id="opacity" min="65" max="100" value="86"></div>
+<div class="notice">Local storage is device/browser-specific and is not an EMR or encrypted database. Use an approved device, export regularly, and clear records when no longer needed.</div>
+</div><div class="dialog-foot"><button id="saveSet" class="primary">Save settings</button></div></dialog>
+
+<dialog id="editDialog"><div class="dialog-head"><h2 id="editTitle">Correct event time</h2><button data-close="editDialog" class="icon" aria-label="Close">✕</button></div><div class="dialog-body"><div class="field"><label for="editTime">Actual local date and time</label><input type="datetime-local" step="1" id="editTime"></div><div class="field"><label for="editReason">Reason for correction</label><input id="editReason" maxlength="250" placeholder="e.g. entered late"></div><div class="helptext">The original value and correction are kept in the record's audit log.</div></div><div class="dialog-foot"><button id="removeEvent" class="danger">Remove timestamp</button><button id="applyEdit" class="primary">Apply correction</button></div></dialog>
+
+<dialog id="noteDialog"><div class="dialog-head"><h2>Mark an event</h2><button data-close="noteDialog" class="icon" aria-label="Close">✕</button></div><div class="dialog-body"><div class="badge neutral" id="noteTime"></div><div class="field"><label for="noteText">Event / note</label><textarea id="noteText" rows="3" maxlength="500" placeholder="e.g. procedure pause, equipment delay"></textarea></div><div class="helptext">The time is captured when you open this panel. It does not change the standard milestone sequence.</div></div><div class="dialog-foot"><button id="saveNote" class="primary">Save event note</button></div></dialog>
+
+<dialog id="reviewDialog"><div class="dialog-head"><h2 id="reviewTitle">Review case</h2><button data-close="reviewDialog" class="icon" aria-label="Close">✕</button></div><div id="reviewSafety" class="notice hide" role="alert" style="margin:10px 20px 0"></div><div class="dialog-body" id="reviewBody"></div><div class="dialog-foot"><button id="reviewRecovery" class="danger hide">Recovery JSON</button><button id="saveRecord" class="primary">Save to device</button><button id="csvOne">CSV</button><button id="jsonOne">JSON</button><button id="txtOne">TXT</button></div></dialog>
+
+<dialog id="historyDialog"><div class="dialog-head"><h2>Saved cases</h2><button data-close="historyDialog" class="icon" aria-label="Close">✕</button></div><div class="dialog-body"><div class="field"><label for="historySearch">Search case number, date, OT</label><input id="historySearch" placeholder="Search saved cases"></div><div class="list" id="historyList"></div><div class="helptext" id="histCount"></div></div><div class="dialog-foot"><button id="importRecords">Import JSON</button><input class="hide" type="file" id="importFile" accept=".json,application/json"><button id="allCSV">All CSV</button><button id="allJSON">All JSON</button><button id="allTXT">All TXT</button></div></dialog>
+
+<dialog id="manualDialog"><div class="dialog-head"><h2>User manual & About</h2><button data-close="manualDialog" class="icon" aria-label="Close">✕</button></div><div class="dialog-body">
+<h3>Quick start</h3><ol><li>Enter case number, case date and OT. The date defaults to today.</li><li>Press Start logging. Record the eight colour-coded events as they actually happen. The next expected event is highlighted; an alternate order or skipped event requires confirmation.</li><li>Patient Out records the final milestone, with confirmation, requests a local save and downloads CSV. Check that the status confirms the save; a failure or conflict leaves the working copy available for recovery. Review or export CSV, JSON or TXT at any time.</li><li>Tap a recorded event to correct its timestamp or use Undo for your last capture. Corrections are retained in the audit log. Mark additional timed events with Event note.</li><li>New / reset clears the active case only after confirmation. Save first if you need the current record.</li></ol>
+<h3>Compact modes</h3><p><strong>Minimize (−):</strong> collapse into a small bottom-right dock; click the dock to restore the full app. <strong>Overlay:</strong> a translucent compact timer inside this page with the next event action. Adjust opacity in Settings. <strong>Float:</strong> requests a small always-on-top Picture-in-Picture window when the browser supports Document Picture-in-Picture; otherwise attempts a regular small popup. A popup is not guaranteed always on top. The main tab must remain open. Browser tabs cannot create a true transparent OS-wide desktop overlay or remain visibly running after the tab is closed.</p>
+<h3>Timing and recovery</h3><p>Times are recorded with seconds and full local dates, with the underlying absolute timestamps in JSON. Durations use the actual difference between timestamps, including midnight crossing. A running timer uses the device clock, not accumulated ticks. Keep the device clock correct; changing it during a case may affect durations. Every edit is checkpointed individually to the local browser register. Reopening the same file in the same browser restores the active case when the register is available. Saved cases includes recoverable drafts (including emergency journals); use Recover to resume one. Concurrent windows never silently replace a working case. If a conflict is reported, download recovery JSON or save a separate recovery copy. If local storage fails, keep the page open, download recovery JSON, and verify the file. Raw damaged data is preserved. A clock-change warning does not alter actual recorded timestamps. The audit log is checked for internal consistency but is not tamper-proof. A negative interval is marked Check time; numeric export fields remain blank rather than reporting a misleading duration.</p>
+<h3>Data handling</h3><p>Everything runs locally in one HTML file; no CDN, internet service or remote database is required. Case identifiers and notes may be sensitive. The file's local browser storage and exports are not encrypted. Use an approved device/location; do not rely on browser storage as the sole record. Preserved recovery data, earlier local snapshots and downloaded files may remain after deleting a saved case. Manage these separately according to institutional retention policy. CSV is one row per case. JSON contains full event timestamps, notes and audit history. TXT is a readable report. All exports can be used independently of this app.</p>
+<h3>Attribution</h3><p><strong>OT Event Timer</strong><br>Prof. J Kirtania (Copyright 2026)<br>License: GNU General Public License 3.0 (GPL-3.0-only)</p><p class="helptext">The software is licensed under GPL 3.0. This license does not apply to patient records or exported clinical data.</p><details><summary style="cursor:pointer;color:var(--blue);font-weight:650">Read the full GPL 3.0 license</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;max-height:45vh;overflow:auto;border:1px solid var(--line);padding:12px;border-radius:10px">                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU General Public License is a free, copyleft license for
+software and other kinds of works.
+
+  The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works.  By contrast,
+the GNU General Public License is intended to guarantee your freedom to
+share and change all versions of a program--to make sure it remains free
+software for all its users.  We, the Free Software Foundation, use the
+GNU General Public License for most of our software; it applies also to
+any other work released this way by its authors.  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+  To protect your rights, we need to prevent others from denying you
+these rights or asking you to surrender the rights.  Therefore, you have
+certain responsibilities if you distribute copies of the software, or if
+you modify it: responsibilities to respect the freedom of others.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must pass on to the recipients the same
+freedoms that you received.  You must make sure that they, too, receive
+or can get the source code.  And you must show them these terms so they
+know their rights.
+
+  Developers that use the GNU GPL protect your rights with two steps:
+(1) assert copyright on the software, and (2) offer you this License
+giving you legal permission to copy, distribute and/or modify it.
+
+  For the developers&#x27; and authors&#x27; protection, the GPL clearly explains
+that there is no warranty for this free software.  For both users&#x27; and
+authors&#x27; sake, the GPL requires that modified versions be marked as
+changed, so that their problems will not be attributed erroneously to
+authors of previous versions.
+
+  Some devices are designed to deny users access to install or run
+modified versions of the software inside them, although the manufacturer
+can do so.  This is fundamentally incompatible with the aim of
+protecting users&#x27; freedom to change the software.  The systematic
+pattern of such abuse occurs in the area of products for individuals to
+use, which is precisely where it is most unacceptable.  Therefore, we
+have designed this version of the GPL to prohibit the practice for those
+products.  If such problems arise substantially in other domains, we
+stand ready to extend this provision to those domains in future versions
+of the GPL, as needed to protect the freedom of users.
+
+  Finally, every program is threatened constantly by software patents.
+States should not allow patents to restrict development and use of
+software on general-purpose computers, but in those that do, we wish to
+avoid the special danger that patents applied to a free program could
+make it effectively proprietary.  To prevent this, the GPL assures that
+patents cannot be used to render the program non-free.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                       TERMS AND CONDITIONS
+
+  0. Definitions.
+
+  &quot;This License&quot; refers to version 3 of the GNU General Public License.
+
+  &quot;Copyright&quot; also means copyright-like laws that apply to other kinds of
+works, such as semiconductor masks.
+
+  &quot;The Program&quot; refers to any copyrightable work licensed under this
+License.  Each licensee is addressed as &quot;you&quot;.  &quot;Licensees&quot; and
+&quot;recipients&quot; may be individuals or organizations.
+
+  To &quot;modify&quot; a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of an
+exact copy.  The resulting work is called a &quot;modified version&quot; of the
+earlier work or a work &quot;based on&quot; the earlier work.
+
+  A &quot;covered work&quot; means either the unmodified Program or a work based
+on the Program.
+
+  To &quot;propagate&quot; a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy.  Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+  To &quot;convey&quot; a work means any kind of propagation that enables other
+parties to make or receive copies.  Mere interaction with a user through
+a computer network, with no transfer of a copy, is not conveying.
+
+  An interactive user interface displays &quot;Appropriate Legal Notices&quot;
+to the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License.  If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+  1. Source Code.
+
+  The &quot;source code&quot; for a work means the preferred form of the work
+for making modifications to it.  &quot;Object code&quot; means any non-source
+form of a work.
+
+  A &quot;Standard Interface&quot; means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+  The &quot;System Libraries&quot; of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form.  A
+&quot;Major Component&quot;, in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+  The &quot;Corresponding Source&quot; for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities.  However, it does not include the work&#x27;s
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work.  For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+  The Corresponding Source need not include anything that users
+can regenerate automatically from other parts of the Corresponding
+Source.
+
+  The Corresponding Source for a work in source code form is that
+same work.
+
+  2. Basic Permissions.
+
+  All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met.  This License explicitly affirms your unlimited
+permission to run the unmodified Program.  The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work.  This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+  You may make, run and propagate covered works that you do not
+convey, without conditions so long as your license otherwise remains
+in force.  You may convey covered works to others for the sole purpose
+of having them make modifications exclusively for you, or provide you
+with facilities for running those works, provided that you comply with
+the terms of this License in conveying all material for which you do
+not control copyright.  Those thus making or running the covered works
+for you must do so exclusively on your behalf, under your direction
+and control, on terms that prohibit them from making any copies of
+your copyrighted material outside their relationship with you.
+
+  Conveying under any other circumstances is permitted solely under
+the conditions stated below.  Sublicensing is not allowed; section 10
+makes it unnecessary.
+
+  3. Protecting Users&#x27; Legal Rights From Anti-Circumvention Law.
+
+  No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+  When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such circumvention
+is effected by exercising rights under this License with respect to
+the covered work, and you disclaim any intention to limit operation or
+modification of the work as a means of enforcing, against the work&#x27;s
+users, your or third parties&#x27; legal rights to forbid circumvention of
+technological measures.
+
+  4. Conveying Verbatim Copies.
+
+  You may convey verbatim copies of the Program&#x27;s source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+  You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+  5. Conveying Modified Source Versions.
+
+  You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under section
+    7.  This requirement modifies the requirement in section 4 to
+    &quot;keep intact all notices&quot;.
+
+    c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy.  This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged.  This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+  A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+&quot;aggregate&quot; if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation&#x27;s users
+beyond what the individual works permit.  Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+  6. Conveying Non-Source Forms.
+
+  You may convey a covered work in object code form under the terms
+of sections 4 and 5, provided that you also convey the
+machine-readable Corresponding Source under the terms of this License,
+in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the
+    Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source.  This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+
+    d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge.  You need not require recipients to copy the
+    Corresponding Source along with the object code.  If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source.  Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided
+    you inform other peers where the object code and Corresponding
+    Source of the work are being offered to the general public at no
+    charge under subsection 6d.
+
+  A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+  A &quot;User Product&quot; is either (1) a &quot;consumer product&quot;, which means any
+tangible personal property which is normally used for personal, family,
+or household purposes, or (2) anything designed or sold for incorporation
+into a dwelling.  In determining whether a product is a consumer product,
+doubtful cases shall be resolved in favor of coverage.  For a particular
+product received by a particular user, &quot;normally used&quot; refers to a
+typical or common use of that class of product, regardless of the status
+of the particular user or of the way in which the particular user
+actually uses, or expects or is expected to use, the product.  A product
+is a consumer product regardless of whether the product has substantial
+commercial, industrial or non-consumer uses, unless such uses represent
+the only significant mode of use of the product.
+
+  &quot;Installation Information&quot; for a User Product means any methods,
+procedures, authorization keys, or other information required to install
+and execute modified versions of a covered work in that User Product from
+a modified version of its Corresponding Source.  The information must
+suffice to ensure that the continued functioning of the modified object
+code is in no case prevented or interfered with solely because
+modification has been made.
+
+  If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information.  But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+  The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or updates
+for a work that has been modified or installed by the recipient, or for
+the User Product in which it has been modified or installed.  Access to a
+network may be denied when the modification itself materially and
+adversely affects the operation of the network or violates the rules and
+protocols for communication across the network.
+
+  Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+  7. Additional Terms.
+
+  &quot;Additional permissions&quot; are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law.  If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+  When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it.  (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.)  You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+  Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders of
+that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or
+    requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or
+    authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions of
+    it) with contractual assumptions of liability to the recipient, for
+    any liability that these contractual assumptions directly impose on
+    those licensors and authors.
+
+  All other non-permissive additional terms are considered &quot;further
+restrictions&quot; within the meaning of section 10.  If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term.  If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+  If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+  Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions;
+the above requirements apply either way.
+
+  8. Termination.
+
+  You may not propagate or modify a covered work except as expressly
+provided under this License.  Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+  However, if you cease all violation of this License, then your
+license from a particular copyright holder is reinstated (a)
+provisionally, unless and until the copyright holder explicitly and
+finally terminates your license, and (b) permanently, if the copyright
+holder fails to notify you of the violation by some reasonable means
+prior to 60 days after the cessation.
+
+  Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+  Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License.  If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+  9. Acceptance Not Required for Having Copies.
+
+  You are not required to accept this License in order to receive or
+run a copy of the Program.  Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance.  However,
+nothing other than this License grants you permission to propagate or
+modify any covered work.  These actions infringe copyright if you do
+not accept this License.  Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+  10. Automatic Licensing of Downstream Recipients.
+
+  Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License.  You are not responsible
+for enforcing compliance by third parties with this License.
+
+  An &quot;entity transaction&quot; is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations.  If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party&#x27;s predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+  You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License.  For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+  11. Patents.
+
+  A &quot;contributor&quot; is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based.  The
+work thus licensed is called the contributor&#x27;s &quot;contributor version&quot;.
+
+  A contributor&#x27;s &quot;essential patent claims&quot; are all patent claims
+owned or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version.  For
+purposes of this definition, &quot;control&quot; includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor&#x27;s essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+  In the following three paragraphs, a &quot;patent license&quot; is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement).  To &quot;grant&quot; such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+  If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  &quot;Knowingly relying&quot; means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient&#x27;s use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+  If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+  A patent license is &quot;discriminatory&quot; if it does not include within
+the scope of its coverage, prohibits the exercise of, or is
+conditioned on the non-exercise of one or more of the rights that are
+specifically granted under this License.  You may not convey a covered
+work if you are a party to an arrangement with a third party that is
+in the business of distributing software, under which you make payment
+to the third party based on the extent of your activity of conveying
+the work, and under which the third party grants, to any of the
+parties who would receive the covered work from you, a discriminatory
+patent license (a) in connection with copies of the covered work
+conveyed by you (or copies made from those copies), or (b) primarily
+for and in connection with specific products or compilations that
+contain the covered work, unless you entered into that arrangement,
+or that patent license was granted, prior to 28 March 2007.
+
+  Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+  12. No Surrender of Others&#x27; Freedom.
+
+  If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you
+to collect a royalty for further conveying from those to whom you convey
+the Program, the only way you could satisfy both those terms and this
+License would be to refrain entirely from conveying the Program.
+
+  13. Use with the GNU Affero General Public License.
+
+  Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU Affero General Public License into a single
+combined work, and to convey the resulting work.  The terms of this
+License will continue to apply to the part which is the covered work,
+but the special requirements of the GNU Affero General Public License,
+section 13, concerning interaction through a network will apply to the
+combination as such.
+
+  14. Revised Versions of this License.
+
+  The Free Software Foundation may publish revised and/or new versions of
+the GNU General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+  Each version is given a distinguishing version number.  If the
+Program specifies that a certain numbered version of the GNU General
+Public License &quot;or any later version&quot; applies to it, you have the
+option of following the terms and conditions either of that numbered
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
+GNU General Public License, you may choose any version ever published
+by the Free Software Foundation.
+
+  If the Program specifies that a proxy can decide which future
+versions of the GNU General Public License can be used, that proxy&#x27;s
+public statement of acceptance of a version permanently authorizes you
+to choose that version for the Program.
+
+  Later license versions may give you additional or different
+permissions.  However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+  15. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM &quot;AS IS&quot; WITHOUT WARRANTY
+OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES.
+
+  17. Interpretation of Sections 15 and 16.
+
+  If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+state the exclusion of warranty; and each file should have at least
+the &quot;copyright&quot; line and a pointer to where the full notice is found.
+
+    &lt;one line to give the program&#x27;s name and a brief idea of what it does.&gt;
+    Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.
+
+Also add information on how to contact you by electronic and paper mail.
+
+  If the program does terminal interaction, make it output a short
+notice like this when it starts in an interactive mode:
+
+    &lt;program&gt;  Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w&#x27;.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c&#x27; for details.
+
+The hypothetical commands `show w&#x27; and `show c&#x27; should show the appropriate
+parts of the General Public License.  Of course, your program&#x27;s commands
+might be different; for a GUI interface, you would use an &quot;about box&quot;.
+
+  You should also get your employer (if you work as a programmer) or school,
+if any, to sign a &quot;copyright disclaimer&quot; for the program, if necessary.
+For more information on this, and how to apply and follow the GNU GPL, see
+&lt;https://www.gnu.org/licenses/&gt;.
+
+  The GNU General Public License does not permit incorporating your program
+into proprietary programs.  If your program is a subroutine library, you
+may consider it more useful to permit linking proprietary applications with
+the library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.  But first, please read
+&lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
+</pre></details>
+</div><div class="dialog-foot"><button data-close="manualDialog" class="primary">Done</button></div></dialog>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const EVENTS=[
+ {id:"patientIn",name:"Patient In",color:"#2e8b57",pale:"#e7f5ed"},
+ {id:"anesthesiaStart",name:"Anesthesia Start",color:"#007aff",pale:"#e7f1ff"},
+ {id:"surgeryStart",name:"Surgery Start",color:"#d84926",pale:"#ffede8"},
+ {id:"incision",name:"Incision",color:"#893cbc",pale:"#f4e9fa"},
+ {id:"closure",name:"Closure",color:"#893cbc",pale:"#f4e9fa"},
+ {id:"surgeryEnd",name:"Surgery End",color:"#d84926",pale:"#ffede8"},
+ {id:"anesthesiaEnd",name:"Anesthesia End",color:"#007aff",pale:"#e7f1ff"},
+ {id:"patientOut",name:"Patient Out",color:"#2e8b57",pale:"#e7f5ed"}
+];
+const KEY="ot_event_timer_v2_0",SCHEMA="ot-event-timer/2";
+const DEFAULT_ROOMS=["A1","A2","A3","A4","A5","A6","A7","A8","B1","m1","m2","m3","H1","H2","H3"];
+const pad=x=>String(x).padStart(2,"0");
+const localDate=(d=new Date())=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const localTime=n=>{const d=new Date(n);return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())};
+const localDateTime=n=>localDate(new Date(n))+"T"+localTime(n);
+const stamp=n=>validTime(n)?localDateTime(n).replace("T"," "):"";
+const iso=n=>validTime(n)?new Date(n).toISOString():"";
+const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+const clone=x=>JSON.parse(JSON.stringify(x));
+const emptyRecord=(room="")=>({id:uid(),caseNo:"",date:localDate(),ot:room,institute:"",started:false,events:{},notes:[],audit:[],created:Date.now(),updated:Date.now()});
+const defaults=()=>({settings:{name:"",logo:"",rooms:[...DEFAULT_ROOMS],opacity:86},record:emptyRecord(),history:[],mode:"full"});
+let state=defaults(), currentEdit=null, noteAt=0, reviewing=null, floating=null, floatType="", pendingLogo="", logoReadToken=0;
+const rec=()=>state.record;
+// Per-case transactional storage. The previous monolithic key is read only for recovery.
+const DB_NAME="ot-event-timer-register", DB_VERSION=1, LEGACY_KEY=KEY;
+const RECOVERY_PREFIX="ot-event-timer-recovery:", ACTIVE_KEY="ot-event-timer-active";
+const instanceId=uid(), SESSION_ACTIVE=ACTIVE_KEY+":tab";
+let db=null, ready=false, queue=Promise.resolve(), pending=0, startupWarning="", operationError="", clockWarning="";
+let storageOK=false, legacyRaw=null, legacyUnreadable=false, lastStatus="Opening local register…";
+const versions=new Map(), envelopes=new Map(), recoveryDrafts=new Map(), failedDrafts=new Map(), pendingDrafts=new Map(), invalidStored=new Map(), invalidJournals=new Map(), volatileRecovery=new Set();
+let settingsRev=0, settingsBaseline="", activeBaseline="", channel=null;
+const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const validTime=n=>typeof n==="number"&&Number.isFinite(n)&&Number.isInteger(n)&&Math.abs(n)<=8640000000000000;
+function safeDate(s){if(s==="")return true;if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const t=Date.parse(s+"T00:00:00Z");return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===s}
+function cleanSettings(v){
+ if(!v||typeof v!=="object"||typeof v.name!=="string"||v.name.length>140||!Array.isArray(v.rooms)||v.rooms.length>300||v.rooms.some(x=>typeof x!=="string"||x.length>80)||!Number.isFinite(v.opacity)||v.opacity<30||v.opacity>100)throw Error("Invalid institution settings");
+ const logo=v.logo||"";if(typeof logo!=="string"||logo.length>1100000||(logo&&!/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(logo)))throw Error("Invalid logo");
+ return {name:v.name,logo,rooms:[...new Set(v.rooms)],opacity:v.opacity};
+}
+function request(q){return new Promise((resolve,reject)=>{q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error||Error("Database request failed"))})}
+function openDB(){return new Promise((resolve,reject)=>{
+ let done=false;const finish=(err,d)=>{if(done){d?.close();return}done=true;clearTimeout(timeout);err?reject(err):resolve(d)};
+ const timeout=setTimeout(()=>finish(Error("Database opening timed out")),5000);
+ try{const q=indexedDB.open(DB_NAME,DB_VERSION);
+ q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains("cases"))d.createObjectStore("cases",{keyPath:"id"});if(!d.objectStoreNames.contains("meta"))d.createObjectStore("meta",{keyPath:"key"})};
+ q.onsuccess=()=>finish(null,q.result);q.onerror=()=>finish(q.error||Error("Database unavailable"));q.onblocked=()=>finish(Error("Local register blocked by another window"))}catch(e){finish(e)}
+})}
+async function transaction(names,mode,work){
+ if(!db)throw Error("Local database unavailable");
+ const t=db.transaction(names,mode);const complete=new Promise((resolve,reject)=>{t.oncomplete=resolve;t.onabort=()=>reject(t.error||Error("Transaction aborted"));t.onerror=()=>{}});
+ const stores=Object.fromEntries(names.map(n=>[n,t.objectStore(n)]));
+ try{const value=await work(stores);await complete;return value}catch(e){try{t.abort()}catch(_){}await complete.catch(()=>{});throw e}
+}
+function conflictError(){const e=Error("This case was changed or deleted in another window. Your working copy was not overwritten. Save as a recovery copy or export JSON.");e.code="conflict";return e}
+function validateEnvelope(e){
+ if(!e||typeof e.id!=="string"||!Number.isSafeInteger(e.rev)||e.rev<1)throw Error("Invalid stored case");
+ if(e.draft){const r=cleanImported(e.draft);if(r.id!==e.id)throw Error("Invalid draft identity");e={...e,draft:r}}
+ if(e.saved){const r=cleanImported(e.saved);if(r.id!==e.id)throw Error("Invalid saved identity");e={...e,saved:r}}
+ return e;
+}
+async function listEnvelopes(){return transaction(["cases"],"readonly",s=>request(s.cases.getAll()))}
+async function readMeta(key){return transaction(["meta"],"readonly",s=>request(s.meta.get(key)))}
+async function refreshHistory(){
+ if(!db)return false;
+ try{
+  const rows=await listEnvelopes(), next=new Map(), saved=[];
+  for(const raw of rows){try{const e=validateEnvelope(raw);next.set(e.id,e);if(e.saved)saved.push(e.saved)}catch(e){invalidStored.set(raw?.id||uid(),raw);startupWarning="Some stored cases could not be validated. Original data preserved; download raw recovery data."}}
+  envelopes.clear();for(const [id,e] of next)envelopes.set(id,e);
+  state.history=saved;renderSafety();return true;
+ }catch(e){operationError="Cannot read saved cases. Existing data has not been changed.";renderSafety();return false}
+}
+function journalKey(id){return RECOVERY_PREFIX+instanceId+":"+id}
+function writeJournal(snap){
+ try{const k=journalKey(snap.id),v=JSON.stringify(snap);localStorage.setItem(k,v);return localStorage.getItem(k)===v}catch(e){return false}
+}
+function removeJournal(id){try{localStorage.removeItem(journalKey(id))}catch(e){}}
+function scanJournals(){
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k?.startsWith(RECOVERY_PREFIX)||k.startsWith(RECOVERY_PREFIX+instanceId+":"))continue;
+  try{const r=cleanImported(JSON.parse(localStorage.getItem(k))), e=envelopes.get(r.id);if(exact(r,e?.draft)||exact(r,e?.saved))continue;recoveryDrafts.set(k,r)}catch(e){try{invalidJournals.set(k,localStorage.getItem(k))}catch(_){}startupWarning="An emergency journal could not be read. It has not been overwritten."}
+ }}catch(e){}
+}
+function rememberActive(id){
+ activeBaseline=id;
+ try{sessionStorage.setItem(SESSION_ACTIVE,id)}catch(e){}
+}
+function getSessionActive(){try{return sessionStorage.getItem(SESSION_ACTIVE)||""}catch(e){return ""}}
+function announce(){try{channel?.postMessage({type:"register-changed",source:instanceId})}catch(e){}}
+function enqueue(work){
+ pending++;renderSafety();
+ const p=queue.then(work);queue=p.catch(()=>{}).finally(()=>{pending--;renderSafety()});return p;
+}
+function currentDurability(){
+ if(!hasData(rec()))return "";
+ const e=envelopes.get(rec().id);
+ if(e?.saved&&exact(e.saved,rec()))return "Case saved locally.";
+ if(e?.draft&&exact(e.draft,rec()))return "Working draft checkpointed.";
+ return "Working case not yet checkpointed.";
+}
+function safetyMessage(){
+ if(failedDrafts.size)return [...failedDrafts.values()].some(x=>x.conflict)?"CASE CONFLICT — working copy protected. Export JSON or save a separate recovery copy.":"NOT SAVED — local write failed. Keep this page open and download recovery JSON.";
+ if(volatileRecovery.size)return "RECOVERY DRAFT IN MEMORY ONLY — download recovery JSON before closing.";
+ if(operationError)return operationError;
+ if(startupWarning)return startupWarning;
+ if(!ready)return "Opening local register…";
+ if(!db)return "LOCAL DATABASE UNAVAILABLE — emergency recovery only. Download JSON before closing.";
+ if(clockWarning)return clockWarning+" "+currentDurability();
+ if(pending)return "Saving locally…";
+ const d=currentDurability();return lastStatus+(d&&!lastStatus.includes(d)?" · "+d:"");
+}
+function renderSafety(){
+ const error=!!(failedDrafts.size||volatileRecovery.size||operationError||startupWarning||(!db&&ready)), warning=error||!!clockWarning;
+ const statusEl=$("status");if(!statusEl)return;const msg=safetyMessage();if(statusEl.textContent!==msg)statusEl.textContent=msg;statusEl.classList.toggle("error",warning);
+ $("recoveryActions").classList.toggle("hide",!error);$("forkRecovery").classList.toggle("hide",!failedDrafts.get(rec().id)?.conflict);
+ $("rawRecovery").classList.toggle("hide",!legacyUnreadable&&!invalidStored.size&&!invalidJournals.size);
+ const review=$("reviewSafety");if(review){review.textContent=warning?safetyMessage():"";review.classList.toggle("hide",!warning)}
+ const rb=$("reviewRecovery");if(rb)rb.classList.toggle("hide",!error);
+}
+function status(msg,error=false){lastStatus=msg;if(error&&!(failedDrafts.size||startupWarning||operationError)){$("status").textContent=msg;$("status").classList.add("error");return}renderSafety()}
+function touch(r=rec()){r.updated=Date.now()}
+function changed(msg){touch();checkpoint(msg);renderAll()}
+async function persistSnapshot(snap,{save=false,active=false,duplicateOK=false}={}){
+ if(!db)throw Error("Local database unavailable");
+ snap=cleanImported(snap);const proposed=await transaction(["cases","meta"],"readwrite",async s=>{
+  const old=await request(s.cases.get(snap.id)),known=versions.get(snap.id)||0;
+  if((old?.rev||0)!==known)throw conflictError();
+  if(save&&!duplicateOK&&snap.caseNo.trim()){
+   const all=await request(s.cases.getAll());if(all.some(e=>e.id!==snap.id&&e.saved&&sameCase(e.saved,snap))){const err=Error("A matching saved case now exists. Review and confirm duplicate saving.");err.code="duplicate";throw err}
+  }
+  const next={id:snap.id,rev:known+1,draft:snap,saved:save?snap:(old?.saved||null)};
+  await request(s.cases.put(next));if(active)await request(s.meta.put({key:"active",value:snap.id}));
+  return next;
+ });
+ versions.set(snap.id,proposed.rev);envelopes.set(snap.id,proposed);
+ if(save){const i=state.history.findIndex(r=>r.id===snap.id);if(i===-1)state.history.push(clone(snap));else state.history[i]=clone(snap)}
+ announce();return proposed;
+}
+function checkpoint(msg="",opts={}){
+ opts={active:true,...opts};const snap=clone(opts.record||rec()), token=uid();
+ pendingDrafts.set(snap.id,{token,snap});writeJournal(snap);
+ return enqueue(async()=>{
+  try{
+   if(!ready)await initialization;
+   // A single stale snapshot may not overwrite a record subsequently edited elsewhere.
+   if(failedDrafts.get(snap.id)?.conflict)throw conflictError();
+   await persistSnapshot(snap,opts);
+   if(pendingDrafts.get(snap.id)?.token===token){pendingDrafts.delete(snap.id);failedDrafts.delete(snap.id);removeJournal(snap.id)}
+   storageOK=true;if(rec().id===snap.id)lastStatus=msg||(opts.save?"Case saved locally.":"Working draft checkpointed.");renderSafety();return true;
+  }catch(e){
+   const latest=pendingDrafts.get(snap.id)?.snap||snap;
+   const journaled=writeJournal(latest);
+   if(e.code==="duplicate"){
+    // The draft was checkpointed separately; this is a confirmation issue, not a write failure.
+    if(pendingDrafts.get(snap.id)?.token===token){pendingDrafts.delete(snap.id);if(exact(envelopes.get(snap.id)?.draft,latest))removeJournal(snap.id)}
+    operationError=e.message;
+   }else{
+    failedDrafts.set(snap.id,{snap:latest,conflict:e.code==="conflict",journaled});
+    if(e.code!=="conflict")storageOK=false;
+    if(pendingDrafts.get(snap.id)?.token===token)pendingDrafts.delete(snap.id);
+   }
+   renderSafety();return false;
+  }
+ });
+}
+function sameCase(a,b){return a.caseNo.trim()&&a.caseNo.trim().toLowerCase()===b.caseNo.trim().toLowerCase()&&a.date===b.date&&a.ot.trim().toLowerCase()===b.ot.trim().toLowerCase()}
+function recoveryRecords(){
+ const result=[rec(),...Array.from(failedDrafts.values(),x=>x.snap),...Array.from(pendingDrafts.values(),x=>x.snap),...recoveryDrafts.values(),...Array.from(envelopes.values()).filter(e=>e.draft&&!exact(e.draft,e.saved)).map(e=>e.draft)];
+ const seen=new Set();return result.filter(r=>hasData(r)&&!seen.has(JSON.stringify(r))&&seen.add(JSON.stringify(r)))
+}
+function exportRecovery(){const rows=recoveryRecords();if(!rows.length){alert("No working data to export.");return}exportRecords(rows,"json")}
+function downloadRaw(){
+ if(legacyUnreadable&&legacyRaw!==null)downloadBlob(legacyRaw,"OT_local_storage_recovery.json","application/json");
+ if(invalidStored.size||invalidJournals.size)downloadBlob(JSON.stringify({raw_case_envelopes:[...invalidStored.values()],raw_emergency_journals:[...invalidJournals]},null,2),"OT_register_raw_recovery.json","application/json");
+}
+function parkRecovery(r){
+ const copy=clone(r),key=RECOVERY_PREFIX+uid()+":"+copy.id;recoveryDrafts.set(key,copy);
+ try{localStorage.setItem(key,JSON.stringify(copy))}catch(e){volatileRecovery.add(key);operationError="Recovery draft is in memory only. Download recovery JSON before closing."}
+}
+async function saveRecoveryCopy(){
+ const original=rec(),oldID=original.id;if(!failedDrafts.get(oldID)?.conflict)return;
+ if(!confirm("Save this working copy under a new record ID? The other saved or working case will remain unchanged."))return;
+ const copy=clone(original);copy.id=uid();touch(copy);state.record=copy;rememberActive(copy.id);if(reviewing===original){reviewing=copy;reviewContent(copy)}renderAll();
+ const ok=await checkpoint("Recovery copy saved to this browser.",{record:copy,active:true,save:true,duplicateOK:true});
+ if(ok){failedDrafts.delete(oldID);pendingDrafts.delete(oldID);removeJournal(oldID);operationError="";renderSafety()}else{renderSafety()}
+ renderAll();
+}
+async function persistSettings(){
+ const value=clone(state.settings),base=settingsRev;
+ return enqueue(async()=>{try{if(!ready)await initialization;if(!db)throw Error("Local database unavailable");
+ const next=await transaction(["meta"],"readwrite",async s=>{const prev=await request(s.meta.get("settings"));if((prev?.rev||0)!==base)throw conflictError();const next={key:"settings",rev:base+1,value};await request(s.meta.put(next));return next});
+ settingsRev=next.rev;settingsBaseline=JSON.stringify(value);lastStatus="Settings saved.";operationError="";announce();renderSafety();return true;
+ }catch(e){operationError="Settings not saved. Reopen Settings after checking other windows or local storage.";renderSafety();return false}});
+}
+async function migrateLegacy(){
+ // A transaction imports a validated snapshot only once; the original raw bytes are never removed.
+ try{legacyRaw=localStorage.getItem(LEGACY_KEY)}catch(e){return}
+ if(!legacyRaw)return;
+ let old;try{old=JSON.parse(legacyRaw);if(!old||!old.record||!old.settings||!Array.isArray(old.history))throw Error("Invalid structure")}catch(e){legacyUnreadable=true;startupWarning="Previous local data is unreadable. Original bytes preserved; download recovery data.";return}
+ if(!db){legacyUnreadable=true;startupWarning="Existing local data is preserved, but the new register is unavailable. Download raw recovery data.";return}
+ try{
+  const settings=cleanSettings({...defaults().settings,...old.settings}),draft=cleanImported(old.record),history=old.history.map(cleanImported);
+  if(new Set(history.map(r=>r.id)).size!==history.length)throw Error("Conflicting saved identities");
+  await transaction(["cases","meta"],"readwrite",async s=>{
+   if(await request(s.meta.get("legacyImported")))return;
+   const all=await request(s.cases.getAll());if(all.length)throw Error("Existing register has data; manual recovery required");
+   const byID=new Map();for(const r of history)byID.set(r.id,{id:r.id,rev:1,draft:null,saved:r});
+   const prior=byID.get(draft.id);byID.set(draft.id,{id:draft.id,rev:1,draft,saved:prior?.saved||null});
+   for(const e of byID.values())await request(s.cases.put(e));
+   if(!await request(s.meta.get("settings")))await request(s.meta.put({key:"settings",rev:1,value:settings}));
+   await request(s.meta.put({key:"active",value:draft.id}));await request(s.meta.put({key:"legacyImported",value:true}));
+  });
+ }catch(e){legacyUnreadable=true;startupWarning="Existing local data could not be migrated safely. Original bytes preserved; download raw recovery data."}
+}
+async function initialize(){
+ try{
+  db=await openDB();db.onversionchange=()=>{db.close();db=null;operationError="Register changed in another window. Export recovery JSON and reload.";renderSafety()};
+  await migrateLegacy();await refreshHistory();
+  const setting=await readMeta("settings");if(setting){state.settings=cleanSettings(setting.value);settingsRev=setting.rev||1}
+  settingsBaseline=JSON.stringify(state.settings);
+  const active=await readMeta("active"), session=getSessionActive();const preferred=envelopes.get(session),fallback=envelopes.get(active?.value);const e=(preferred?.draft||preferred?.saved)?preferred:(fallback?.draft||fallback?.saved)?fallback:null;
+  if(e&&(e.draft||e.saved)){state.record=clone(e.draft||e.saved);versions.set(e.id,e.rev)}
+  else state.record.institute=state.settings.name;
+  rememberActive(rec().id);try{const mode=sessionStorage.getItem("ot-timer-mode");if(["full","dock","overlay"].includes(mode))state.mode=mode}catch(e){}storageOK=true;scanJournals();
+  lastStatus="Ready · local recovery enabled.";
+ }catch(e){db?.close();db=null;storageOK=false;try{legacyRaw=localStorage.getItem(LEGACY_KEY);legacyUnreadable=legacyRaw!==null}catch(_){}scanJournals();startupWarning="Local register unavailable. Working data is retained in memory; download recovery JSON before closing."}
+ finally{ready=true;setReadyUI();renderAll();renderSafety()}
+ try{channel=new BroadcastChannel(DB_NAME);channel.onmessage=e=>{if(e.data?.source!==instanceId&&e.data?.type==="register-changed"){refreshHistory().then(()=>{if($("historyDialog").open)historyRender()})}}}catch(e){}
+}
+let initialization;
+
+function eventTime(r,id){const n=r.events[id];return typeof n==="number"&&Number.isFinite(n)&&Math.abs(n)<=8640000000000000?n:null;}
+function count(r){return EVENTS.filter(e=>eventTime(r,e.id)!==null).length}
+function nextEvent(r){return EVENTS.find(e=>eventTime(r,e.id)===null)||null}
+function isComplete(r){return eventTime(r,"patientOut")!==null}
+function hasData(r){return r.started||count(r)>0||r.notes.length>0||r.caseNo.trim()!==""}
+function nextAction(r){return !r.started?"Start logging":isComplete(r)?"Review / export":nextEvent(r)?.name||"Review / export"}
+function nonnegativeTime(ms){if(!Number.isFinite(ms)||ms<0)return "—";const s=Math.floor(ms/1000);return pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60);}
+function duration(r,a,b,now=Date.now()){const x=eventTime(r,a),y=eventTime(r,b);if(x===null)return null;if(y!==null)return y-x;if(isComplete(r))return null;return now-x}
+function showDuration(r,a,b,now){const d=duration(r,a,b,now);return d===null?"—":d<0?"Check time":nonnegativeTime(d)}
+function lastEvent(r){return EVENTS.filter(e=>eventTime(r,e.id)!==null).sort((a,b)=>eventTime(r,b.id)-eventTime(r,a.id))[0]||null;}
+function phase(r,now){if(isComplete(r))return{title:"Case completed",time:showDuration(r,"patientIn","patientOut",now),desc:"Total OT occupancy"};const last=lastEvent(r);if(!last)return{title:r.started?"Awaiting Patient In":"Ready to log",time:"—",desc:r.started?"No event recorded":"Not started"};return{title:last.name+" recorded",time:now<eventTime(r,last.id)?"Check time":nonnegativeTime(now-eventTime(r,last.id)),desc:"Since "+last.name.toLowerCase()};}
+let wallAnchor=Date.now(),monoAnchor=performance.now();
+function checkClock(now=Date.now()){
+ const mono=performance.now(),wallDelta=now-wallAnchor,monoDelta=mono-monoAnchor;
+ if(Math.abs(wallDelta-monoDelta)>2500){clockWarning="Device clock changed or resumed. Verify recorded times; actual timestamps have not been altered.";wallAnchor=now;monoAnchor=mono;renderSafety()}
+}
+function audit(action,id,oldValue,newValue,reason){rec().audit.push({action,event:id,old_value:oldValue,new_value:newValue,reason:reason||"",recorded_at:Date.now()});}
+function missingMeta(r){return [!r.caseNo.trim()?"case number":null,!r.date?"case date":null,!r.ot.trim()?"OT / room":null].filter(Boolean);}
+function startLogging(){if(!ready||rec().started)return;const missing=missingMeta(rec());if(missing.length&&!confirm("Missing "+missing.join(", ")+". Start logging anyway?"))return;if(state.history.some(x=>x.id!==rec().id&&sameCase(x,rec()))&&!confirm("A matching saved case exists. Start logging anyway?"))return;rec().started=true;rec().institute=state.settings.name;changed("Logging started. Record Patient In when it occurs.");}
+function orderIssue(id,t){const i=EVENTS.findIndex(e=>e.id===id);return EVENTS.some((e,j)=>{if(j===i)return false;const x=eventTime(rec(),e.id);return x!==null&&(j<i?x>t:x<t);})}
+function recordEvent(id){if(!ready)return;const r=rec(),e=EVENTS.find(x=>x.id===id);if(!e)return;if(eventTime(r,id)!==null){openEdit(id);return;}if(!r.started){status("Select Start logging first.",true);return;}
+const t=Date.now(),expected=nextEvent(r);checkClock(t);
+if(id==="patientOut"){let incomplete=EVENTS.filter(x=>x.id!==id&&eventTime(r,x.id)===null).map(x=>x.name);let msg="Record Patient Out at "+stamp(t)+" and finish this case? A CSV will download for your records.";if(incomplete.length)msg+="\n\nUnrecorded: "+incomplete.join(", ")+". You may fill them later with actual times.";if(missingMeta(r).length)msg+="\nMissing: "+missingMeta(r).join(", ")+".";
+if(orderIssue(id,t))msg+="\nThe time is inconsistent with another event.";if(!confirm(msg))return;
+}else if(isComplete(r)){if(!confirm("This case already has Patient Out. Enter the actual time for this missed event?"))return;openEdit(id,true);return;
+}else if(expected?.id!==id||orderIssue(id,t)){if(!confirm("Record "+e.name+" now? Expected event: "+(expected?.name||"none")+". Verify the event order."))return;}
+r.events[id]=t;audit("capture",id,null,t,"");changed(e.name+" recorded at "+localTime(t)+".");
+if(id==="patientOut"){
+ const completed=clone(r);setMode("full");openReview(r);
+ // Download during the user's gesture; this is independent of persistence.
+ exportRecords([completed],"csv");void saveCurrent(false);
+ }
+}
+function openEdit(id,missing=false){currentEdit={id,recordId:rec().id};const old=eventTime(rec(),id);$("editTitle").textContent=(missing?"Enter actual time: ":"Correct: ")+EVENTS.find(e=>e.id===id).name;$("editTime").value=old!==null?localDateTime(old):"";$("editReason").value="";$("removeEvent").classList.toggle("hide",old===null);showDialog("editDialog");}
+function applyCorrection(remove=false){const id=currentEdit?.id;if(!id||currentEdit.recordId!==rec().id){alert("The working case changed. Reopen the event.");return;}const old=eventTime(rec(),id);const value=remove?null:new Date($("editTime").value).getTime();if(!remove&&!Number.isFinite(value)){alert("Enter a valid local date and time.");return;}const reason=$("editReason").value.trim();if(!reason&&!confirm("No reason entered. Apply correction anyway?"))return;if(remove&&!confirm("Remove this recorded timestamp? The original is kept in the audit log."))return;if(!remove&&(orderIssue(id,value)||value>Date.now()+60000)&&!confirm("This timestamp is out of sequence or in the future. Use it anyway?"))return;if(value===old||(!remove&&old!==null&&Math.floor(value/1000)===Math.floor(old/1000))){closeDialog("editDialog");return;}if(remove&&old===null)return;if(remove)delete rec().events[id];else rec().events[id]=value;rec().started=true;audit(remove?"remove":"correction",id,old,value,reason);closeDialog("editDialog");changed("Timestamp updated. Save the updated case when ready.");}
+function undo(){const last=rec().audit.at(-1);if(!last||last.action!=="capture")return;if(!confirm("Undo "+EVENTS.find(e=>e.id===last.event).name+" recorded at "+stamp(last.new_value)+"?"))return;const old=eventTime(rec(),last.event);delete rec().events[last.event];audit("undo",last.event,old,null,"User undo");changed("Last capture undone. Any previously saved version is unchanged.");}
+async function saveCurrent(warn=true){
+ if(!ready)return false;const r=rec(),missing=missingMeta(r),n=count(r);
+ if(warn&&(missing.length||n<8)&&!confirm("Save an incomplete case?"+(missing.length?"\nMissing: "+missing.join(", "):"")+"\n"+n+" of 8 milestones recorded."))return false;
+ const snap=clone(r);await refreshHistory();const duplicate=state.history.find(x=>x.id!==snap.id&&sameCase(x,snap));
+ if(duplicate&&!confirm("A saved case has the same case number, date and OT. Save a separate record anyway?")){lastStatus="Case remains a working draft; saved record unchanged.";renderSafety();return false}
+ // A newer edit must not be rolled back by a delayed save.
+ if(rec().id!==snap.id||!exact(rec(),snap)){operationError="Case changed while preparing save. Review the current record and save again.";renderSafety();return false}
+ operationError="";const ok=await checkpoint("Case saved to this browser.",{record:snap,save:true,active:true,duplicateOK:!!duplicate});
+ if(!ok&&$("reviewDialog").open)renderSafety();
+ if(rec().id===snap.id)renderAll();return ok;
+}
+function newCase(){
+ if(!ready)return;const r=rec(),saved=state.history.find(x=>x.id===r.id),unconfirmed=failedDrafts.has(r.id)||pendingDrafts.has(r.id)||!saved||!exact(saved,r);
+ if(hasData(r)){
+  const text=unconfirmed?"Start a new case? The previous working draft will remain in recovery. If local storage failed, download recovery JSON before switching.":"Start a new case? The saved case will remain in Saved cases.";
+  if(!confirm(text))return;
+  if(failedDrafts.has(r.id)||!db){exportRecords([r],"json");parkRecovery(r)}
+ }else if(!confirm("Reset the current form?"))return;
+ state.record=emptyRecord(r.ot);state.record.institute=state.settings.name;rememberActive(rec().id);
+ checkpoint("New case ready.",{active:true});renderAll();
+}
+const focusReturn=new WeakMap();
+function showDialog(id){const d=$(id);if(!d.open){focusReturn.set(d,document.activeElement);d.showModal()}}
+function closeDialog(id){const d=$(id);if(d.open)d.close()}
+function node(tag,cls="",value){const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n}
+function actionLabel(label,fn,cls=""){const b=node("button",cls,label);b.type="button";b.onclick=fn;return b}
+
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function makeEventUI(){
+ const el=$("events");el.replaceChildren();for(const e of EVENTS){
+ const b=node("button","event"),line=node("span","line");b.type="button";b.id="ev-"+e.id;b.style.setProperty("--event",e.color);b.style.setProperty("--pale",e.pale);line.append(node("span","stamp mono"),node("span","hint"));b.append(node("span","name",e.name),line);b.onclick=()=>recordEvent(e.id);el.append(b)}
+}
+function setReadyUI(){for(const id of ["caseNo","caseDate","ot","startBtn","markerBtn","reviewBtn","historyBtn","newBtn","settingsBtn","minBtn","overlayBtn","floatBtn"])$(id).disabled=!ready}
+
+function renderAll(){const r=rec();for(const id of ["caseNo","caseDate","ot"]){const val=id==="caseDate"?r.date:r[id];if($(id).value!==val)$(id).value=val;$(id).classList.toggle("invalid",r.started&&!val.trim());}
+$("institute").textContent=state.settings.name||"Operation Theatre · Event documentation";const mark=$("icon");mark.replaceChildren();if(state.settings.logo){const img=document.createElement("img");img.src=state.settings.logo;img.alt="";mark.append(img);}else mark.textContent="◷";
+$("rooms").replaceChildren(...state.settings.rooms.map(n=>{const o=document.createElement("option");o.value=n;return o}));
+const next=nextEvent(r);for(const e of EVENTS){const b=$("ev-"+e.id),t=eventTime(r,e.id);const done=t!==null;const active=r.started&&!isComplete(r)&&next?.id===e.id;b.className="event "+(done?"done":active?"next":"later");b.disabled=!ready||(!r.started&&!done);b.querySelector(".stamp").textContent=done?localTime(t):active?"Tap to mark":"—";b.querySelector(".hint").textContent=done?"✓ Edit":active?"Next":isComplete(r)?"Missing":"";b.title=done?stamp(t)+" · tap to correct":e.name;}
+const n=count(r);$("progressBadge").textContent=n+" / 8";$("progressBadge").className="badge "+(n===8?"":n?"warn":"neutral");$("progressBar").style.width=(100*n/8)+"%";$("eventHint").textContent=!r.started?"Select Start logging to begin.":isComplete(r)?"Patient Out recorded. Tap a missing event to enter its actual time.":next?"Next expected: "+next.name:"Review and export.";
+$("startBtn").classList.toggle("hide",r.started);$("undoBtn").disabled=r.audit.at(-1)?.action!=="capture";$("markerBtn").textContent="+ Event note"+(r.notes.length?" ("+r.notes.length+")":"");$("mini").style.setProperty("--opacity",state.settings.opacity/100);renderMode();tick();}
+function tick(){const now=Date.now();checkClock(now);const r=rec(),p=phase(r,now);$("clock").textContent=localTime(now);$("clockDate").textContent=localDate(new Date(now));$("activePhase").textContent=p.title;$("phaseTime").textContent=p.time;$("phaseDesc").textContent=p.desc;$("otTime").textContent=showDuration(r,"patientIn","patientOut",now);$("anesTime").textContent=showDuration(r,"anesthesiaStart","anesthesiaEnd",now);$("surgTime").textContent=showDuration(r,"surgeryStart","surgeryEnd",now);$("incisionDuration").textContent="Incision → closure: "+showDuration(r,"incision","closure",now);updateMini($("mini"),now);if(floating&&!floating.closed){try{const m=floating.document.getElementById("floatingMini");if(m)updateMini(m,now);}catch(e){}}else if(floating){floating=null;floatType="";}}
+function renderMode(){const m=state.mode;document.body.classList.toggle("mode-small",m!=="full");document.body.classList.toggle("mode-overlay",m==="overlay");const mini=$("mini");mini.className="mini"+(m==="full"?"":" show "+m);if(m==="dock"){mini.innerHTML='<button class="dockbutton" title="Restore full timer" aria-label="Restore full timer"><span class="dot"></span><span style="flex:1;min-width:0"><span class="mini-label">OT Event Timer · <span data-mini="phase"></span></span><br><span class="mini-time" data-mini="time">—</span><br><span class="mini-label" data-mini="next"></span></span><span style="font-size:21px">↗</span></button>';mini.querySelector("button").onclick=()=>setMode("full");const w=node("div","mini-warning hide");w.dataset.mini="warning";mini.append(w);}
+else if(m==="overlay"){buildMini(mini,false);}else mini.replaceChildren();}
+function setMode(mode){state.mode=mode;try{sessionStorage.setItem("ot-timer-mode",mode)}catch(e){}renderMode();tick()}
+function buildMini(el,external){el.innerHTML='<div class="mini-head"><strong>OT Event Timer</strong><div><button data-do="full">↗ Full</button> <button data-do="dock" title="Minimize">−</button></div></div><div class="mini-ctx" data-mini="context"></div><div class="mini-clock"><span class="dot"></span><div><div class="mini-time" data-mini="time">—</div><div class="mini-label" data-mini="phase"></div></div><div style="margin-left:auto;text-align:right"><div class="mini-label">OT occupancy</div><strong class="mono" data-mini="total">—</strong></div></div><button class="mini-next" data-do="next" data-mini="next"></button><div class="mini-foot"><button data-do="note">+ Event note</button><button data-do="review">Review</button></div><div class="subtext" data-mini="clock"></div>';
+const warning=el.ownerDocument.createElement("div");warning.className="mini-warning hide";warning.dataset.mini="warning";el.append(warning);
+const act=(n,fn)=>el.querySelector('[data-do="'+n+'"]').onclick=fn;
+act("full",()=>{setMode("full");if(external){try{window.focus();floating?.close();}catch(e){}}});
+act("dock",()=>{setMode("dock");if(external)floating?.close();});
+act("next",()=>{if(!rec().started){if(external)window.focus();startLogging();}else if(isComplete(rec())||!nextEvent(rec())){setMode("full");if(external){window.focus();floating?.close();}openReview(rec());}else {const id=nextEvent(rec()).id;if(id==="patientOut"&&external){setMode("full");window.focus();floating?.close();}recordEvent(id);}});
+act("note",()=>{setMode("full");if(external){window.focus();floating?.close();}openNote();});
+act("review",()=>{setMode("full");if(external){window.focus();floating?.close();}openReview(rec());});}
+function updateMini(el,now){if(!el.firstChild)return;const r=rec(),p=phase(r,now);let set=(key,v)=>{const x=el.querySelector('[data-mini="'+key+'"]');if(x)x.textContent=v;};set("time",p.time);set("phase",p.title);set("next",el.classList.contains("dock")?"Next: "+nextAction(r):nextAction(r));set("total",showDuration(r,"patientIn","patientOut",now));set("context",[r.caseNo||"Case not entered",r.ot||"OT not entered",r.date].join(" · "));set("clock","Local clock "+localTime(now)+" · "+count(r)+"/8 recorded");const warning=el.querySelector('[data-mini="warning"]');if(warning){const show=!!(failedDrafts.size||volatileRecovery.size||operationError||startupWarning||(!db&&ready)||clockWarning);warning.classList.toggle("hide",!show);const text=show?"Check full timer · "+safetyMessage():"";if(warning.textContent!==text)warning.textContent=text;}el.querySelector(".dot")?.classList.toggle("running",r.started&&!isComplete(r));const n=el.querySelector(".mini-next");if(n){const e=nextEvent(r);n.style.background=r.started&&!isComplete(r)&&e?e.color:"#007aff";}}
+async function floatWindow(){if(floating&&!floating.closed){floating.focus();return;}let w=null;
+try{if(window.documentPictureInPicture?.requestWindow){w=await window.documentPictureInPicture.requestWindow({width:350,height:260});floatType="Picture-in-Picture";}else{w=window.open("","otEventTimerFloat","popup,width=360,height=290,left="+Math.max(0,screen.availWidth-380)+",top="+Math.max(0,screen.availHeight-330));floatType="Browser popup";}}catch(e){}
+if(!w){setMode("overlay");alert("A separate floating window was blocked or is unavailable. The in-page overlay is enabled instead.");return;}
+floating=w;try{const d=w.document;d.title="OT Event Timer · "+floatType;d.head.replaceChildren();const style=d.createElement("style");style.textContent=$("theme").textContent+"\nbody{background:#f2f2f7!important;min-height:100vh;padding:8px}.mini{display:block!important;position:static;width:100%;max-width:100%;box-shadow:none;margin:0;border-radius:14px}.subtext{font-size:11px}";d.head.append(style);const el=d.createElement("div");el.id="floatingMini";el.className="mini";d.body.replaceChildren(el);buildMini(el,true);setMode("dock");updateMini(el,Date.now());w.addEventListener("pagehide",()=>{if(floating===w){floating=null;floatType="";}});w.focus();}catch(e){try{w.close()}catch(_){}floating=null;setMode("overlay");}}
+let noteRecordId="";
+function openNote(){if(!ready)return;noteRecordId=rec().id;noteAt=Date.now();checkClock(noteAt);$("noteTime").textContent=stamp(noteAt);$("noteText").value="";showDialog("noteDialog");}
+function saveNote(){if(noteRecordId!==rec().id){alert("The working case changed. Reopen the note.");return;}const value=$("noteText").value.trim();if(!value){alert("Enter a note or event description.");return;}rec().notes.push({time:noteAt,text:value});audit("note","custom",null,noteAt,value);closeDialog("noteDialog");changed("Event note saved at "+localTime(noteAt)+".");}
+function reviewContent(r){
+ const root=$("reviewBody");root.replaceChildren();
+ const summary=node("div","record-summary");
+ const item=(label,value,cls="")=>{const d=node("div");d.append(node("small","",label),node("br"),node("strong",cls,value));return d};
+ summary.append(item("Case number",r.caseNo||"Not entered"),item("Case date",r.date||"Not entered"),item("OT / room",r.ot||"Not entered"),item("Milestones",count(r)+" / 8"));root.append(summary);
+ if(r.institute)root.append(node("div","small",r.institute));
+ const missing=[...missingMeta(r),...(count(r)<8?[8-count(r)+" missing milestone(s)"]:[])];if(missing.length)root.append(node("div","notice","Incomplete record: "+missing.join(", ")));
+ const list=node("div","list");for(const e of EVENTS){const row=node("div","listitem"),name=node("strong","",e.name);name.style.color=e.color;row.append(name,node("span","mono",stamp(eventTime(r,e.id))||"—"));list.append(row)}root.append(list);
+ const times=node("div","record-summary");for(const [label,a,b] of [["OT occupancy","patientIn","patientOut"],["Anesthesia","anesthesiaStart","anesthesiaEnd"],["Surgery","surgeryStart","surgeryEnd"],["Incision → closure","incision","closure"]])times.append(item(label,eventTime(r,a)!==null&&eventTime(r,b)!==null?showDuration(r,a,b,Date.now()):"—","mono"));root.append(times);
+ const invalid=[];for(const [label,a,b] of [["OT occupancy","patientIn","patientOut"],["Anesthesia","anesthesiaStart","anesthesiaEnd"],["Surgery","surgeryStart","surgeryEnd"],["Incision → closure","incision","closure"]])if(eventTime(r,a)!==null&&eventTime(r,b)!==null&&eventTime(r,b)<eventTime(r,a))invalid.push(label);
+ if(invalid.length)root.append(node("div","notice","Check time: end earlier than start for "+invalid.join(", ")+". Numeric duration is left blank in exports."));
+ if(r.notes.length){root.append(node("h3","","Additional event notes"));for(const n of r.notes){const note=node("div","note");note.append(node("strong","",stamp(n.time)),node("p","",n.text));root.append(note)}}
+ root.append(node("p","small","Audit log: "+r.audit.length+" action(s). Full audit is included in JSON and TXT."));renderSafety();
+}
+function openReview(r){reviewing=r;$("reviewTitle").textContent=r===rec()?"Review current case":"Saved / recovery case · view only";reviewContent(r);$("saveRecord").classList.toggle("hide",r!==rec());showDialog("reviewDialog")}
+function historyRows(){
+ const rows=state.history.map(r=>({r,kind:"saved",rev:envelopes.get(r.id)?.rev||0}));
+ for(const e of envelopes.values())if(e.draft&&hasData(e.draft)&&!exact(e.draft,e.saved))rows.push({r:e.draft,kind:"draft",rev:e.rev});
+ for(const [key,r] of recoveryDrafts)if(!rows.some(x=>exact(x.r,r)))rows.push({r,kind:"journal",key});
+ for(const [id,v] of failedDrafts)if(!rows.some(x=>exact(x.r,v.snap)))rows.push({r:v.snap,kind:"working",key:id});
+ return rows;
+}
+async function loadHistory(entry){
+ const {r,kind,rev}=entry;const current=rec();
+ if(hasData(current)&&!confirm("Load this "+(kind==="saved"?"saved case":"recovery draft")+"? The current working draft is retained for recovery."))return;
+ const currentSnap=clone(current);if(failedDrafts.has(current.id)||!db){exportRecords([current],"json");parkRecovery(current)}
+ await queue;await refreshHistory();if(!exact(currentSnap,rec())){alert("The current case changed. Reopen Saved cases and try again.");return}
+ let replacement=clone(r);
+ if(kind==="journal"||kind==="working"){replacement.id=uid();touch(replacement)}
+ else{
+  const latest=envelopes.get(r.id);if(!latest||latest.rev!==rev){alert("This case changed in another window. Refresh and choose it again.");historyRender();return}
+  if(kind==="saved"&&latest.draft&&!exact(latest.draft,latest.saved)){
+   if(!confirm("An unsaved working draft also exists for this case. Load the saved version as a separate working copy, leaving the newer draft untouched?"))return;
+   replacement.id=uid();touch(replacement);
+  }else{
+   if(failedDrafts.has(r.id)){parkRecovery(failedDrafts.get(r.id).snap);failedDrafts.delete(r.id);removeJournal(r.id)}
+   versions.set(r.id,rev);
+  }
+ }
+ state.record=replacement;rememberActive(replacement.id);closeDialog("historyDialog");setMode("full");checkpoint("Working case loaded.",{active:true});renderAll();
+}
+async function deleteHistory(entry){
+ const {r,kind,rev,key}=entry;
+ if(kind==="journal"||kind==="working"){
+  if(!confirm("Discard this local recovery copy? Existing exports and saved cases are unaffected."))return;
+  if(kind==="journal"){try{localStorage.removeItem(key)}catch(e){alert("Recovery journal could not be removed.");return}recoveryDrafts.delete(key);volatileRecovery.delete(key)}
+  else{if(r.id===rec().id){alert("The active working copy cannot be discarded here. Use New / reset.");return}failedDrafts.delete(key);removeJournal(key)}
+  historyRender();renderSafety();return;
+ }
+ if(!confirm(kind==="saved"?"Delete this saved case from the browser? Existing exports are unaffected. An unsaved working draft, if present, is retained.":"Discard this unsaved recovery draft? Existing saved cases are unaffected."))return;
+ await enqueue(async()=>{try{
+  if(kind==="draft"&&r.id===rec().id)throw Error("Use New / reset before discarding the active draft.");
+  await transaction(["cases"],"readwrite",async s=>{
+   const old=await request(s.cases.get(r.id));if(!old||old.rev!==rev)throw conflictError();
+   const next={...old,rev:old.rev+1};if(kind==="saved"){if(exact(next.draft,next.saved)&&r.id!==rec().id)next.draft=null;next.saved=null}else next.draft=null;
+   await request(s.cases.put(next));
+   // A tombstone revision prevents stale windows from resurrecting the deleted record.
+  });if(versions.get(r.id)===rev)versions.set(r.id,rev+1);operationError="";await refreshHistory();announce();lastStatus="Record removed.";historyRender();renderSafety();
+ }catch(e){operationError="Delete not committed. "+e.message;renderSafety();alert(operationError)}});
+}
+function historyRender(){
+ const q=$("historySearch").value.trim().toLowerCase(),rows=historyRows(),list=rows.filter(({r})=>[r.caseNo,r.date,r.ot,r.institute].some(x=>(x||"").toLowerCase().includes(q))).sort((a,b)=>b.r.updated-a.r.updated);
+ const root=$("historyList");root.replaceChildren();$("histCount").textContent=state.history.length+" saved case(s) · "+(rows.length-state.history.length)+" recoverable draft(s)";
+ if(!list.length){root.textContent="No matching saved cases or recovery drafts.";return}
+ for(const entry of list){const {r,kind}=entry,row=node("div","listitem"),left=node("div"),actions=node("div","action-group");
+  left.append(node("strong","",r.caseNo||"Unnamed case"),node("div","small",(r.date||"No date")+" · "+(r.ot||"No OT")+" · "+count(r)+"/8"+(kind==="saved"?"":" · Recovery draft")));
+  const view=actionLabel("View",()=>{closeDialog("historyDialog");openReview(r)}),modify=actionLabel(kind==="saved"?"Modify":"Recover",()=>void loadHistory(entry)),del=actionLabel("×",()=>void deleteHistory(entry),"danger");del.setAttribute("aria-label",kind==="saved"?"Delete saved case":"Discard recovery draft");
+  actions.append(view,modify,del);row.append(left,actions);root.append(row);
+ }
+}
+
+function csvCell(x){
+ let s=String(x??"");const n=s.normalize("NFKC");
+ if(/^[\t\r\n]/.test(n)||/^[\s\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]*[=+@\u2212-]/.test(n))s="'"+s;
+ return '"'+s.replaceAll('"','""')+'"';
+}
+function finalDuration(r,a,b){const x=eventTime(r,a),y=eventTime(r,b);return x!==null&&y!==null&&y>=x?Math.floor((y-x)/1000):"";}
+const headers=["record_id","case_number","case_date","ot_room","institute",...EVENTS.flatMap(e=>[e.id+"_local",e.id+"_utc"]),"ot_occupancy_seconds","anesthesia_seconds","surgery_seconds","incision_closure_seconds","notes_json","audit_json","updated_utc"];
+function csvRows(records){return [headers,...records.map(r=>[r.id,r.caseNo,r.date,r.ot,r.institute,...EVENTS.flatMap(e=>[stamp(eventTime(r,e.id)),iso(eventTime(r,e.id))]),finalDuration(r,"patientIn","patientOut"),finalDuration(r,"anesthesiaStart","anesthesiaEnd"),finalDuration(r,"surgeryStart","surgeryEnd"),finalDuration(r,"incision","closure"),JSON.stringify(r.notes.map(n=>({...n,local:stamp(n.time),utc:iso(n.time)}))),JSON.stringify(r.audit),iso(r.updated)])].map(row=>row.map(csvCell).join(",")).join("\r\n");}
+function portableRecord(r){return {...clone(r),event_details:EVENTS.map(e=>({id:e.id,label:e.name,timestamp_ms:eventTime(r,e.id),local:stamp(eventTime(r,e.id)),utc:iso(eventTime(r,e.id))})),durations_seconds:{ot_occupancy:finalDuration(r,"patientIn","patientOut"),anesthesia:finalDuration(r,"anesthesiaStart","anesthesiaEnd"),surgery:finalDuration(r,"surgeryStart","surgeryEnd"),incision_closure:finalDuration(r,"incision","closure")}};}
+function textRecord(r){return ["OT EVENT TIMER v2.0",r.institute||"", "Case number: "+(r.caseNo||"Not entered"),"Case date: "+(r.date||"Not entered"),"OT / room: "+(r.ot||"Not entered"),"Record ID: "+r.id,"","EVENT TIMES (local)",...EVENTS.map(e=>e.name+": "+(stamp(eventTime(r,e.id))||"Not recorded")),"","DURATIONS (seconds)",...Object.entries(portableRecord(r).durations_seconds).map(([k,v])=>k+": "+(v===""?"Not available":v)),"","ADDITIONAL NOTES",...r.notes.map(n=>stamp(n.time)+"  "+n.text),"","AUDIT LOG",...r.audit.map(a=>stamp(a.recorded_at)+"  "+a.action+" "+a.event+" | "+(stamp(a.old_value)||"—")+" → "+(stamp(a.new_value)||"—")+(a.reason?" | "+a.reason:"")),"","App: Prof. J Kirtania (Copyright 2026) · License: GPL 3.0"].join("\n");}
+function exportRecords(records,type){if(!records.length){alert("No records to export.");return;}const data=type==="csv"?"\uFEFF"+csvRows(records):type==="json"?JSON.stringify({schema:SCHEMA,exported_at:new Date().toISOString(),records:records.map(portableRecord)},null,2):records.map(textRecord).join("\n\n"+"=".repeat(50)+"\n\n");const filename="OT_"+(records.length===1?(records[0].caseNo||"Case")+"_"+(records[0].date||localDate()):"Saved_cases_"+localDate()).replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,100)+"."+type;downloadBlob(data,filename,type==="csv"?"text/csv;charset=utf-8":type==="json"?"application/json":"text/plain;charset=utf-8");}
+function downloadBlob(data,filename,mime){try{const blob=new Blob([data],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);return true}catch(e){operationError="Download could not be started. Keep this page open and try again.";renderSafety();return false}}
+function cleanImported(x){
+ if(!x||typeof x!=="object"||Array.isArray(x)||typeof x.id!=="string"||!x.id||x.id.length>150||typeof x.caseNo!=="string"||x.caseNo.length>80||!safeDate(x.date)||typeof x.ot!=="string"||x.ot.length>80||typeof x.institute!=="string"||x.institute.length>140||typeof x.started!=="boolean"||!x.events||typeof x.events!=="object"||Array.isArray(x.events)||!Array.isArray(x.notes)||!Array.isArray(x.audit)||!validTime(x.created)||!validTime(x.updated))throw Error("Invalid record structure, metadata or creation/update time");
+ const r={id:x.id,caseNo:x.caseNo,date:x.date,ot:x.ot,institute:x.institute,started:x.started,events:{},notes:[],audit:[],created:x.created,updated:x.updated};
+ const ids=new Set(EVENTS.map(e=>e.id));for(const [key,val] of Object.entries(x.events)){if(!ids.has(key)||!validTime(val))throw Error("Invalid event timestamp or identifier");r.events[key]=val}
+ for(const n of x.notes){if(!n||!validTime(n.time)||typeof n.text!=="string"||!n.text.trim()||n.text.length>500)throw Error("Invalid event note");r.notes.push({time:n.time,text:n.text})}
+ const replay={},notes=[];for(const a of x.audit){
+  if(!a||!validTime(a.recorded_at)||typeof a.action!=="string"||typeof a.event!=="string"||typeof a.reason!=="string"||a.reason.length>500||(a.old_value!==null&&!validTime(a.old_value))||(a.new_value!==null&&!validTime(a.new_value)))throw Error("Invalid audit entry");
+  if(a.action==="note"){if(a.event!=="custom"||a.old_value!==null||!validTime(a.new_value))throw Error("Invalid note audit");notes.push({time:a.new_value,text:a.reason})}
+  else{
+   if(!ids.has(a.event)||!["capture","correction","remove","undo"].includes(a.action))throw Error("Unknown audit action");
+   const old=Object.hasOwn(replay,a.event)?replay[a.event]:null;if(old!==a.old_value)throw Error("Broken audit chain: prior timestamp does not match");
+   if(a.action==="capture"&&(old!==null||a.new_value===null))throw Error("Invalid capture audit");
+   if(a.action==="correction"&&a.new_value===null)throw Error("Invalid correction audit");
+   if(["remove","undo"].includes(a.action)&&(old===null||a.new_value!==null))throw Error("Invalid removal audit");
+   if(a.action==="undo"){const last=r.audit.at(-1);if(!last||last.action!=="capture"||last.event!==a.event||last.new_value!==old)throw Error("Invalid undo audit")}
+   if(a.new_value===null)delete replay[a.event];else replay[a.event]=a.new_value;
+  }
+  r.audit.push({action:a.action,event:a.event,old_value:a.old_value,new_value:a.new_value,reason:a.reason,recorded_at:a.recorded_at});
+ }
+ if(EVENTS.some(e=>(replay[e.id]??null)!==(r.events[e.id]??null))||!exact(notes,r.notes))throw Error("Audit log does not reconstruct the recorded events and notes");
+ if(count(r)&&!r.started)throw Error("Recorded events require a started case");return r;
+}
+async function importHistory(file){
+ try{
+  if(file.size>20*1024*1024)throw Error("JSON file exceeds 20 MB");const parsed=JSON.parse(await file.text());
+  if(parsed.schema!==SCHEMA||!Array.isArray(parsed.records))throw Error("Select an OT Event Timer JSON export");
+  const records=parsed.records.map(cleanImported);
+  if(!db)throw Error("Local database unavailable. Keep the source file and retry when storage is available.");
+  await queue;await refreshHistory();let skip=0,conflicts=0;const add=[],occupied=new Map([...envelopes].map(([id,e])=>[id,e]));
+  for(const r of records){
+   const e=occupied.get(r.id);if(e&&(exact(e.saved,r)||exact(e.draft,r))){skip++;continue}
+   if(e){conflicts++;r.id=uid()}
+   occupied.set(r.id,{saved:r});add.push(r);
+  }
+  if(!confirm("Import "+add.length+" record(s)? "+skip+" identical record(s) skipped."+(conflicts?"\n"+conflicts+" conflicting record ID(s) will be retained as separate recovery copies; existing records will not be overwritten.":"")))return;
+  if(!add.length)return;
+  await enqueue(async()=>{
+   await transaction(["cases"],"readwrite",async s=>{
+    for(const r of add){if(await request(s.cases.get(r.id)))throw conflictError();await request(s.cases.add({id:r.id,rev:1,draft:null,saved:r}))}
+   });
+   operationError="";await refreshHistory();announce();lastStatus="Imported "+add.length+" saved case(s).";historyRender();renderSafety();
+  });
+ }catch(e){alert("Import failed: "+e.message)}
+}
+
+async function openSettings(){if(!ready)return;try{const latest=await readMeta("settings");if(latest){state.settings=cleanSettings(latest.value);settingsRev=latest.rev;settingsBaseline=JSON.stringify(state.settings)}}catch(e){}$("instName").value=state.settings.name;$("roomList").value=state.settings.rooms.join("\n");$("opacity").value=state.settings.opacity;$("opacityVal").textContent=state.settings.opacity+"%";pendingLogo=state.settings.logo;$("logoInput").value="";$("logoState").textContent=pendingLogo?"Logo saved":"No logo selected";showDialog("settingsDialog");}
+async function saveSettings(){
+ const value={name:$("instName").value.trim(),logo:pendingLogo,rooms:[...new Set($("roomList").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))],opacity:Number($("opacity").value)};
+ try{state.settings=cleanSettings(value)}catch(e){alert("Invalid settings. Use up to 300 room names of 80 characters each.");return}
+ closeDialog("settingsDialog");if(!rec().started){rec().institute=state.settings.name;touch();checkpoint("",{active:true})}
+ renderAll();await persistSettings();
+}
+
+for(const id of ["caseNo","caseDate","ot"]){$(id).addEventListener("input",()=>{rec()[id==="caseDate"?"date":id]=$(id).value;touch();$(id).classList.toggle("invalid",(rec().started&&!$(id).value.trim())||(id==="caseDate"&&!safeDate($(id).value)));checkpoint("",{active:true});});}
+$("startBtn").onclick=startLogging;$("undoBtn").onclick=undo;$("newBtn").onclick=newCase;$("markerBtn").onclick=openNote;$("saveNote").onclick=saveNote;$("reviewBtn").onclick=()=>openReview(rec());$("historyBtn").onclick=async()=>{historyRender();showDialog("historyDialog");await refreshHistory();if($("historyDialog").open)historyRender()};$("historySearch").oninput=historyRender;
+$("settingsBtn").onclick=openSettings;$("saveSet").onclick=saveSettings;$("opacity").oninput=()=>$("opacityVal").textContent=$("opacity").value+"%";
+$("removeLogo").onclick=()=>{logoReadToken++;pendingLogo="";$("logoInput").value="";$("logoState").textContent="Logo removed (save to apply)";};
+$("logoInput").onchange=()=>{const f=$("logoInput").files[0];if(!f)return;if(f.size>750000||!["image/png","image/jpeg","image/webp","image/gif"].includes(f.type)){alert("Use a PNG, JPEG, WebP or GIF smaller than 750 KB.");$("logoInput").value="";return;}const token=++logoReadToken;const reader=new FileReader();reader.onload=()=>{if(token!==logoReadToken)return;pendingLogo=String(reader.result);$("logoState").textContent="Logo selected (save to apply)";};reader.onerror=()=>alert("Logo could not be read.");reader.readAsDataURL(f);};
+$("applyEdit").onclick=()=>applyCorrection(false);$("removeEvent").onclick=()=>applyCorrection(true);$("manualBtn").onclick=()=>showDialog("manualDialog");$("minBtn").onclick=()=>setMode("dock");$("overlayBtn").onclick=()=>setMode("overlay");$("floatBtn").onclick=floatWindow;
+$("saveRecord").onclick=async()=>{if(reviewing===rec()){await saveCurrent();if(reviewing===rec()&&$("reviewDialog").open)reviewContent(rec())}};
+for(const [type,one,all] of [["csv","csvOne","allCSV"],["json","jsonOne","allJSON"],["txt","txtOne","allTXT"]]){$(one).onclick=()=>{if(reviewing)exportRecords([reviewing],type);};$(all).onclick=()=>exportRecords(state.history,type);}
+$("recoverJSON").onclick=exportRecovery;$("reviewRecovery").onclick=exportRecovery;$("forkRecovery").onclick=saveRecoveryCopy;$("rawRecovery").onclick=downloadRaw;
+$("importRecords").onclick=()=>$("importFile").click();$("importFile").onchange=()=>{const f=$("importFile").files[0];if(f)importHistory(f);$("importFile").value="";};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeDialog(b.dataset.close));
+// Closing a stale tab never writes the entire register.
+window.addEventListener("pagehide",()=>{try{floating?.close()}catch(e){}});
+window.addEventListener("beforeunload",e=>{if(pending||failedDrafts.size||volatileRecovery.size){e.preventDefault();e.returnValue=""}});
+window.addEventListener("storage",e=>{if(e.key===LEGACY_KEY){startupWarning="Another copy changed previous local data. This working case is unchanged; use one current application.";renderSafety()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();if(ready)refreshHistory().then(()=>{if($("historyDialog").open)historyRender()})}});
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("close",()=>{const opener=focusReturn.get(d);if(opener?.isConnected&&!document.querySelector("dialog[open]"))try{opener.focus({preventScroll:true})}catch(e){}}));
+makeEventUI();setReadyUI();renderAll();initialization=initialize();setInterval(tick,1000);
+
+</script>
+</body>
+</html>
