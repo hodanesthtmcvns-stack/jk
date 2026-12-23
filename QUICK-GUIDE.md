@@ -78,7 +78,7 @@ OT-Event-Timer-v2.0.html
 | :--- | :---: | :---: |
 | **ACLS 2025 Simulator** — ACLS megacode training and assessment on 2025 algorithms | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ACLS-2025-Simulator.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/User-Manual-ACLS2025-Sim.md) |
 | **PropoFall (2026)** — Simulation of Serious Adverse Events in Anaesthesia | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ACLS-2025-Simulator.html) | 📖 In the app |
-| **ICU Fiction (2026)** | Simulation of 955 High Yield ICU Cases: Unreal patients, Hyper-real scenarios, Real-time decisions | [🚀 Download, Unzip, and Play on the Web Browser of your Computer](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction(2026).zip) | 📖 In the app |
+| **ICU Fiction (2026)**  — Simulation of 955 High Yield ICU Cases | [🚀 Download, Unzip, and Play on the Web Browser of your Computer](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction(2026).zip) | 📖 In the app |
 
 ## 📚 Learning & accessibility
 
