@@ -72,7 +72,7 @@ OT-Event-Timer-v2.0.html
 | **AA-PKPD** — Pharmacokinetics and pharmacodynamics of inhaled agents | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/AA-PKPD-v1.2.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/AA-PKPD-v1.2-Help.md) |
 | **IACS** — Cost of inhalational anaesthesia by agent, flow and duration | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/IACS-v3.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/IACS-v3-Help.md) |
 
-## 🎓 Simulation training & formative assessment (these apps are optimized for big screen PC and tablets)
+## 🎓 Simulation training & formative assessment
 
 | Tool | Open | Help |
 | :--- | :---: | :---: |
