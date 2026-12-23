@@ -77,15 +77,15 @@ OT-Event-Timer-v2.0.html
 | Tool | Open | Help |
 | :--- | :---: | :---: |
 | **ACLS 2025 Simulator** — ACLS megacode training and assessment on 2025 algorithms | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ACLS-2025-Simulator.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/User-Manual-ACLS2025-Sim.md) |
-| **PropoFall (2026)** | Simulation of Serious Adverse Events in Anaesthesia: When every odd turns against you and the clock runs real—can you save your patient, and your name? | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/PropoFall-2026.html) | In the app |
-| **ICU Fiction (2026)** | Simulation of 955 High Yield ICU Cases: Unreal patients, Hyper-real scenarios, Real-time decisions | [🚀 Download, Unzip, and Play on the Web Browser of your Computer](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction(2026).zip) | In the app |
+| **PropoFall (2026)** | Simulation of Serious Adverse Events in Anaesthesia: When every odd turns against you and the clock runs real—can you save your patient, and your name? | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/PropoFall-2026.html) | [📖 Help] In the app |
+| **ICU Fiction (2026)** | Simulation of 955 High Yield ICU Cases: Unreal patients, Hyper-real scenarios, Real-time decisions | [🚀 Download, Unzip, and Play on the Web Browser of your Computer](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction(2026).zip) | [📖 Help] In the app |
 
 ## 📚 Learning & accessibility
 
 | Tool | Open | Help |
 | :--- | :---: | :---: |
-| **Patient-Audio-Guide-Anesthesia(2026)** — Multilingual natural-voice audio player of anesthesia consent explained, and preoperative fasting instructions for children for NORA  | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/Patient-Audio-Guide-Anesthesia(2026).html) | — |
-| **Metabolic Life-History Simulator** — How exercise, daily activity and stress spend the heart's beat budget | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/2.5-billion-heart-beatsv3.0.html) | — |
+| **Patient-Audio-Guide-Anesthesia(2026)** — Multilingual natural-voice audio player of anesthesia consent explained, and preoperative fasting instructions for children for NORA  | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/Patient-Audio-Guide-Anesthesia(2026).html) | [📖 Help] In the app |
+| **Metabolic Life-History Simulator** — How exercise, daily activity and stress spend the heart's beat budget | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/2.5-billion-heart-beatsv3.0.html) | [📖 Help] In the app |
 | **STTS** — Text to speech in any browser-supported language, with section looping | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/STTS-v1.5.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/STTS-v1.5-About-Help.md) |
 | **Natural Voice Reader** — Natural-voice reading of medical, scientific and technical texts and files | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/NaturalVoiceReader.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/NaturalVoiceReaderUserManual.md) |
 
