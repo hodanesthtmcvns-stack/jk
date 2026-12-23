@@ -76,7 +76,7 @@ OT-Event-Timer-v2.0.html
 
 | Tool | Open | Help |
 | :--- | :---: | :---: |
-| **ACLS 2025 Simulator** — ACLS megacode training and assessment on 2025 algorithms (For Big Screen PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ACLS-2025-Simulator.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/User-Manual-ACLS2025-Sim.md) |
+| **The CodeFather (2026)** — ACLS megacode simulator for training and assessment on 2025 algorithms (For Big Screen PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/The-CodeFather.html) | 📖 In the app |
 | **PropoFall (2026)** — Simulation of Serious Adverse Events in Anesthesia (For Big Screen PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/PropoFall-2026.html) | 📖 In the app |
 | **ICU Fiction (2026)**  — Simulation of 955 High Yield ICU Cases (For Big Screen PC and Tablets) | [🚀 Download, Unzip, and Play on the Web Browser of your Computer](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction(2026).zip) | 📖 In the app |
 
