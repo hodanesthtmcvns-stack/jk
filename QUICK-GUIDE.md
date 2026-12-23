@@ -72,12 +72,12 @@ OT-Event-Timer-v2.0.html
 | **AA-PKPD** — Pharmacokinetics and pharmacodynamics of inhaled agents | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/AA-PKPD-v1.2.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/AA-PKPD-v1.2-Help.md) |
 | **IACS** — Cost of inhalational anaesthesia by agent, flow and duration | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/IACS-v3.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/IACS-v3-Help.md) |
 
-## 🎓 Simulation training & formative assessment
+## 🎓 Simulation training & formative assessment (these apps are optimized for big screen PC and tablets)
 
 | Tool | Open | Help |
 | :--- | :---: | :---: |
 | **ACLS 2025 Simulator** — ACLS megacode training and assessment on 2025 algorithms (For Big Screen PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ACLS-2025-Simulator.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/User-Manual-ACLS2025-Sim.md) |
-| **PropoFall (2026)** — Simulation of Serious Adverse Events in Anaesthesia (For Big Screen PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ACLS-2025-Simulator.html) | 📖 In the app |
+| **PropoFall (2026)** — Simulation of Serious Adverse Events in Anesthesia (For Big Screen PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/PropoFall-2026.html) | 📖 In the app |
 | **ICU Fiction (2026)**  — Simulation of 955 High Yield ICU Cases (For Big Screen PC and Tablets) | [🚀 Download, Unzip, and Play on the Web Browser of your Computer](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction(2026).zip) | 📖 In the app |
 
 ## 📚 Learning & accessibility
