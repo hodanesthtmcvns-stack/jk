@@ -88,6 +88,7 @@ Grouped as in the [Zenodo archive](https://doi.org/10.5281/zenodo.19631780). *In
 | :--- | :--- | :---: | :---: |
 | **ACLS 2025 Simulator** | ACLS megacode training and assessment on 2025 algorithms | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ACLS-2025-Simulator.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/User-Manual-ACLS2025-Sim.md) |
 | **SAE in Anaesthesia Practice v3.0** | Serious adverse events in anaesthesia: simulation and formative assessment | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/SAE-in-Anaesthesia-Practice-v3.0.html) | In the app |
+| **ICU Fiction (2026)** | Unreal patients, 955 Hyper-real scenarios, Real-time decisions | [🚀 Download, Unzip, and Play on the Web Browser of your Computer](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction(2026).zip) | In the app |
 
 ### 📚 Learning & accessibility
 
