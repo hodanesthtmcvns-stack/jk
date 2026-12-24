@@ -1,6 +1,6 @@
 # 🚀 PRANA Quick Launch
 
-**Tap a tool to open it.** 45 free tools for anaesthesia & critical care — offline, private, no sign-up.  
+**Tap a tool to open it.** Free tools for anaesthesia & critical care — offline, private, no sign-up.  
 📌 *Bookmark this page or add it to your phone's home screen.*
 
 **Jump to:** [🏥 ICU records & clinical workflow](#-icu-records--clinical-workflow) · [🚨 Triage, acute care & ICU assessment](#-triage-acute-care--icu-assessment) · [🫁 Ventilation & respiratory mechanics](#-ventilation--respiratory-mechanics) · [💉 Perioperative assessment, anaesthesia records & airway](#-perioperative-assessment-anaesthesia-records--airway) · [💊 Medicines, pharmacology & safety](#-medicines-pharmacology--safety) · [🎓 Simulation training & formative assessment](#-simulation-training--formative-assessment) · [📚 Learning & accessibility](#-learning--accessibility)
@@ -72,7 +72,7 @@ OT-Event-Timer-v2.0.html
 | **AA-PKPD** — Pharmacokinetics and pharmacodynamics of inhaled agents | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/AA-PKPD-v1.2.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/AA-PKPD-v1.2-Help.md) |
 | **IACS** — Cost of inhalational anaesthesia by agent, flow and duration | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/IACS-v3.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/IACS-v3-Help.md) |
 
-## 🎓 Simulation training & formative assessment
+## 🎓 Simulation training & formative assessment. These apps run only on big screen devices like PC and Tablets.
 
 | Tool | Open | Help |
 | :--- | :---: | :---: |
