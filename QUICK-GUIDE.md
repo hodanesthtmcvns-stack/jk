@@ -72,13 +72,13 @@ OT-Event-Timer-v2.0.html
 | **AA-PKPD** — Pharmacokinetics and pharmacodynamics of inhaled agents | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/AA-PKPD-v1.2.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/AA-PKPD-v1.2-Help.md) |
 | **IACS** — Cost of inhalational anaesthesia by agent, flow and duration | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/IACS-v3.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/IACS-v3-Help.md) |
 
-## 🎓 Simulation training & formative assessment. These apps run only on big screen devices like PC and Tablets.
+## 🎓 Simulation training & formative assessment.
 
 | Tool | Open | Help |
 | :--- | :---: | :---: |
-| **The CodeFather (2026)** — ACLS megacode simulator for training and assessment on 2025 algorithms (For Big Screen PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/The-CodeFather-2026.html) | 📖 In the app |
-| **PropoFall (2026)** — Simulation of Serious Adverse Events in Anesthesia (For Big Screen PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/PropoFall-2026.html) | 📖 In the app |
-| **ICU Fiction (2026)**  — Simulation of 955 High Yield ICU Cases (For Big Screen PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction-2026.html) | 📖 In the app |
+| **The CodeFather (2026)** — ACLS megacode simulator for training and assessment on 2025 algorithms (This app runs only on Big Screen devices like PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/The-CodeFather-2026.html) | 📖 In the app |
+| **PropoFall (2026)** — Simulation of Serious Adverse Events in Anesthesia (This app runs only on Big Screen devices like PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/PropoFall-2026.html) | 📖 In the app |
+| **ICU Fiction (2026)**  — Simulation of 955 High Yield ICU Cases (This app runs only on Big Screen devices like PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction-2026.html) | 📖 In the app |
 
 ## 📚 Learning & accessibility
 
