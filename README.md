@@ -86,9 +86,9 @@ Grouped as in the [Zenodo archive](https://doi.org/10.5281/zenodo.19631780). *In
 
 | Tool | What it is for | Launch | Help |
 | :--- | :--- | :---: | :---: |
-| **The CodeFather (2026)** | ACLS megacode simulator for training and assessment on 2025 algorithms | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/The-CodeFather.html) | [📖 Help](https://github.com/hodanesthtmcvns-stack/jk/blob/main/docs/The-CodeFather-About-Help.md) |
+| **The CodeFather (2026)** | ACLS megacode simulator for training and assessment on 2025 algorithms | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/The-CodeFather-2026.html) | 📖 In the app |
 | **PropoFall (2026)** | Simulation of Serious Adverse Events in Anaesthesia: When every odd turns against you and the clock runs real—can you save your patient, and your name? | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/PropoFall-2026.html) | 📖 In the app |
-| **ICU Fiction (2026)** | Simulation of 960 High Yield ICU Cases: Unreal patients, Hyper-real scenarios, Real-time decisions | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction%282026%29.html) | 📖 In the app |
+| **ICU Fiction (2026)** | Simulation of 960 High Yield ICU Cases: Unreal patients, Hyper-real scenarios, Real-time decisions | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction-2026.html) | 📖 In the app |
 
 ### 📚 Learning & accessibility
 
