@@ -419,7 +419,7 @@ ul.tight { margin: 4px 0; padding-left: 18px; } ul.tight li { margin: 2px 0; }
   var ICU = G.ICU = G.ICU || {};
 
   // MODEL_REVISION: bump on every physiology change (spec §8.1).
-  ICU.MODEL_REVISION = 'P1-2026.12.24-d';
+  ICU.MODEL_REVISION = 'P1-2026.12.24-e';
   ICU.DT_MS = 500;
 
   /* ---------- case-library extension registry (2026-12-14) ----------
@@ -99777,7 +99777,10 @@ ICU.VOICE.data.M1 = '//M0xAALQHHsAUMQAAARQ4GLd3REREREAxbu7u7iAQBB0/xIGJQEAfB8Hwf
   PN.open = function (C, tool, go) {   // go: an order to place at once in the dialog that opens
     switch (tool) {
       case 'find': return UI.actions.find(C);
-      case 'abg': return results(C, { go: go, title: 'Blood gas (ABL800 FLEX)', kinds: ['abg'], orders: [['Arterial', { kind: 'abg', sample: 'arterial' }], ['Venous', { kind: 'abg', sample: 'venous' }], ['Central venous', { kind: 'abg', sample: 'central venous' }]] });
+      case 'abg': {   // one press takes an arterial sample; later presses show the report, where it can be repeated
+        var gas = { kind: 'abg', sample: 'arterial' }, had = C.sim.P.results.some(function (r) { return r.kind === 'abg'; });
+        return results(C, { go: had ? null : gas, title: 'Arterial blood gas (ABL800 FLEX)', kinds: ['abg'], orders: [['Repeat ABG', gas]], once: true });
+      }
       case 'labs': return results(C, { go: go, title: 'Laboratory', kinds: LABS.map(function (l) { return l[0]; }).concat(['labs_extra', 'labs_viscoelastic']), orders: LABS.map(function (l) { return [l[1], { kind: l[0] }]; }).concat([['TEG (kaolin)', { kind: 'labs_viscoelastic' }]]),
         extra: Object.keys(ICU.EXTRA_TESTS).map(function (k) { return [ICU.EXTRA_TESTS[k].name, { kind: 'labs_extra', sub: k }]; }) });
       case 'ecg': return results(C, { go: go, title: '12-lead ECG', kinds: ['ecg'], orders: [['Record 12-lead ECG', { kind: 'ecg' }]] });
@@ -99799,8 +99802,10 @@ ICU.VOICE.data.M1 = '//M0xAALQHHsAUMQAAARQ4GLd3REREREAxbu7u7iAQBB0/xIGJQEAfB8Hwf
     var body = u.el('<div><div class="row" data-orders style="margin-bottom:8px"><span class="muted">Order:</span>' + o.orders.map(function (x, i) { return '<button class="btn primary small" data-ord="' + i + '">' + esc(x[0]) + '</button>'; }).join('') +
       '</div>' + (o.extra && o.extra.length ? '<div class="row" style="margin-bottom:8px;flex-wrap:wrap"><span class="muted">' + esc(o.extraLabel || 'Additional tests:') + '</span>' + o.extra.map(function (x, i) { return '<button class="btn small" data-xord="' + i + '">' + esc(x[0]) + '</button>'; }).join('') + '</div>' : '') + '<div class="split"><div class="list" data-rl></div><div data-rv><p class="muted">Results appear here when they are reported. The sample reflects the patient at the time it was taken.</p></div></div></div>');
     function mine() { return C.sim.P.results.filter(function (r) { return o.kinds.indexOf(r.kind) >= 0; }).slice().reverse(); }
+    function pending() { return mine().filter(function (r) { return !r.ready; })[0]; }
     function drawList() {
       var P = C.sim.P;
+      if (o.once) { var wait = !!pending(); u.$$('[data-ord]', body).forEach(function (b) { if (b.disabled !== wait) b.disabled = wait; b.title = wait ? 'A sample is already being analysed' : ''; }); }
       u.setHTML(u.$('[data-rl]', body), mine().map(function (r) {
         var key = r.id + '@' + r.orderedAt;
         return '<button class="li ' + (r.ready ? '' : 'pending') + (key === selId ? ' sel' : '') + '" data-res="' + esc(key) + '">' + esc(r.label) + '<small>' + r.id + ' · taken ' + hh(r.orderedAt) + ' · ' + (r.ready ? 'reported ' + hh(r.readyAt) : 'pending — ETA ' + u.mmss(r.readyAt - P.t)) + '</small></button>';
@@ -99821,6 +99826,7 @@ ICU.VOICE.data.M1 = '//M0xAALQHHsAUMQAAARQ4GLd3REREREAxbu7u7iAQBB0/xIGJQEAfB8Hwf
       if (b.dataset.res) show(b.dataset.res);
     });
     function order(p) {
+      if (o.once && pending()) return;   // never a second sample while one is being analysed
       var res = C.act('inv', p, { quiet: true }); if (res && !res.ok) return;
       var r = C.sim.P.results[C.sim.P.results.length - 1];
       if (r && r.kind === 'ecg') C.ecgStrips[r.id + '@' + r.orderedAt] = UI.monitor.captureEcg(C);
@@ -99828,7 +99834,7 @@ ICU.VOICE.data.M1 = '//M0xAALQHHsAUMQAAARQ4GLd3REREREAxbu7u7iAQBB0/xIGJQEAfB8Hwf
       show(r.id + '@' + r.orderedAt);
     }
     var latest = mine().filter(function (r) { return r.ready; })[0];
-    UI.modal({ title: o.title, body: body, wide: true, refresh: function () { drawList(); var rv = u.$('[data-rv]', body); if (rv._pending) show(rv._pending); }, onOpen: function () { drawList(); if (o.go) order(o.go); else if (latest) show(latest.id + '@' + latest.orderedAt); } });
+    UI.modal({ title: o.title, body: body, wide: true, refresh: function () { drawList(); var rv = u.$('[data-rv]', body); if (rv._pending) show(rv._pending); }, onOpen: function () { drawList(); if (o.go) order(o.go); else if (o.once && pending()) show(pending().id + '@' + pending().orderedAt); else if (latest) show(latest.id + '@' + latest.orderedAt); } });
   }
 
   /* ---------- haemodynamics ---------- */
