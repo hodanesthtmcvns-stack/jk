@@ -76,9 +76,9 @@ OT-Event-Timer-v2.0.html
 
 | Tool | Open | Help |
 | :--- | :---: | :---: |
-| **The CodeFather (2026)** — ACLS megacode simulator for training and assessment on 2025 algorithms (This app runs only on Big Screen devices like PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/The-CodeFather-2026.html) | 📖 In the app |
-| **PropoFall (2026)** — Simulation of Serious Adverse Events in Anesthesia (This app runs only on Big Screen devices like PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/PropoFall-2026.html) | 📖 In the app |
-| **ICU Fiction (2026)**  — Simulation of 955 High Yield ICU Cases (This app runs only on Big Screen devices like PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction-2026.html) | 📖 In the app |
+| **The CodeFather (2026)** — ACLS megacode simulator (600 cases) for training and assessment on 2025 algorithms (This app runs only on Big Screen devices like PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/The-CodeFather-2026.html) | 📖 In the app |
+| **PropoFall (2026)** — Simulation of 56 Acute Serious Adverse Events in Anesthesia (This app runs only on Big Screen devices like PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/PropoFall-2026.html) | 📖 In the app |
+| **ICU Fiction (2026)**  — Simulation of 1005 High Yield ICU Cases (This app runs only on Big Screen devices like PC and Tablets) | [🚀 Launch](https://hodanesthtmcvns-stack.github.io/jk/ICU-Fiction-2026.html) | 📖 In the app |
 
 ## 📚 Learning & accessibility
 
